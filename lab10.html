@@ -1,0 +1,2132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>BITP 1113 Lab 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a lab workbook. Sticky course bar, a numbered stepper (activities really are a sequence), one activity sheet at a time. */
+:root{
+  --bg:#f3f5f8; --paper:#ffffff; --ink:#18212f; --muted:#5b6678; --line:#d6dce5;
+  --accent:#1d4ed8; --accent-ink:#ffffff; --accent-soft:#e3eafc;
+  --ok:#15803d; --ok-soft:#dcfce7; --bad:#b91c1c; --bad-soft:#fee2e2; --warn:#a16207; --warn-soft:#fef3c7;
+  --code-bg:#0f172a; --code-fg:#e2e8f0; --code-num:#64748b; --code-cmt:#86efac; --grid:#e5e9f0;
+  --f-display:"Familjen Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1420; --paper:#161e2c; --ink:#e6ebf3; --muted:#9aa6b8; --line:#2a3548;
+  --accent:#7aa2ff; --accent-ink:#0b1220; --accent-soft:#1e2b48;
+  --ok:#4ade80; --ok-soft:#123222; --bad:#f87171; --bad-soft:#3b1717; --warn:#fbbf24; --warn-soft:#3a2c0c;
+  --code-bg:#0a0f1a; --code-fg:#e2e8f0; --code-num:#5b6678; --code-cmt:#86efac; --grid:#222c3d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1420; --paper:#161e2c; --ink:#e6ebf3; --muted:#9aa6b8; --line:#2a3548;
+  --accent:#7aa2ff; --accent-ink:#0b1220; --accent-soft:#1e2b48;
+  --ok:#4ade80; --ok-soft:#123222; --bad:#f87171; --bad-soft:#3b1717; --warn:#fbbf24; --warn-soft:#3a2c0c;
+  --code-bg:#0a0f1a; --code-fg:#e2e8f0; --code-num:#5b6678; --code-cmt:#86efac; --grid:#222c3d; color-scheme:dark}
+*{box-sizing:border-box;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar-in{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.course{font-family:var(--f-display);font-weight:700;letter-spacing:.01em}
+.course small{display:block;font-family:var(--f-body);font-weight:400;color:var(--muted);font-size:13px}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.discuss{background:var(--warn-soft);color:var(--warn);border-color:transparent;margin-bottom:6px;font-size:12px}
+.ps-tab .chip.discuss{margin:4px 0 0;justify-self:start}
+.chip.info{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+main{max-width:960px;margin:0 auto;padding-inline:16px;padding-block:20px 60px;display:grid;gap:18px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4vw,34px)}
+h2{font-size:24px}
+h3{font-size:17px}
+p{margin:0}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px clamp(16px,3vw,28px);display:grid;gap:16px;min-width:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+/* gate */
+.gate{max-width:560px;margin:4vh auto 0;width:100%}
+.field{display:grid;gap:6px}
+.field label{font-weight:600}
+.hint{font-size:13px;color:var(--muted)}
+.err{font-size:13px;color:var(--bad);font-weight:600}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+input.code,textarea.code{font-family:var(--f-mono);font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input:disabled,select:disabled,textarea:disabled{opacity:.75;cursor:not-allowed}
+.btn{font:inherit;font-weight:700;border-radius:8px;padding:9px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{padding:5px 10px;font-size:14px;font-weight:600}
+.btn.danger{border-color:var(--bad);background:var(--bad);color:var(--paper)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.notready{opacity:.6}
+.missing{outline:2px solid var(--bad)!important;background:var(--bad-soft)!important}
+.rating.missing{border-radius:8px;padding:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* stepper */
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.step button{width:100%;font:inherit;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;color:var(--ink);display:grid;gap:2px;min-height:62px}
+.step .n{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.step .t{font-weight:600;font-size:14px;line-height:1.25}
+.step.done button{border-color:var(--ok);background:var(--ok-soft)}
+.step.done .n{color:var(--ok)}
+.step.current button{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.step.locked button{color:var(--muted);cursor:not-allowed;background:var(--bg)}
+@media (max-width:640px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ps-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.ps-tab{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left;display:grid;gap:1px}
+.ps-tab small{font-weight:400;color:var(--muted);font-size:12.5px}
+.ps-tab[aria-selected=true]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.ps-tab.ok{background:var(--ok-soft)}
+textarea.codebox{min-height:280px;tab-size:4;line-height:1.5;white-space:pre;overflow-x:auto}
+.cond{display:flex;align-items:center;gap:6px;min-width:min(420px,70vw)}
+.cond input{flex:1}
+.runbox textarea{white-space:pre;overflow-x:auto;font-size:13px}
+.cond .mono{white-space:nowrap;font-size:15px}
+.runbox{display:grid;gap:4px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.runbox .kbd .mono{font-size:14px}
+.runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.ipo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.ipo{grid-template-columns:1fr}}
+.stepnum{font-family:var(--f-mono);font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.05em}
+.run{margin:0;font-family:var(--f-mono);font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;white-space:pre;overflow-x:auto}
+.dl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border:1px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:14px 16px}
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg);font-weight:700}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--f-mono);color:var(--muted);width:36px}
+code,.mono{font-family:var(--f-mono);font-size:.92em}
+td code{background:var(--accent-soft);color:var(--ink);padding:2px 6px;border-radius:5px;white-space:nowrap}
+tr.right td{background:var(--ok-soft)}
+tr.wrong td{background:var(--bad-soft)}
+.fb{font-size:13px;font-weight:600}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+/* code listing */
+.listing{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:12px 0;overflow-x:auto;font-family:var(--f-mono);font-size:14px;line-height:1.6}
+.listing div{white-space:pre;padding-inline:14px}
+.listing .ln{color:var(--code-num);display:inline-block;width:2.4em;user-select:none}
+.lesson{display:grid;gap:12px;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:var(--bg);max-width:100%;min-width:0}
+.lesson p,.lesson li{max-width:70ch}
+.lesson .snip{font-size:14px;padding:10px 14px}
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.lesson-grid div{border-left:3px solid var(--accent);padding:2px 12px}
+.lesson-grid b{font-family:var(--f-display)}
+.anim{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:14px;display:grid;gap:12px;margin:8px 0}
+.anim-top{display:flex;flex-wrap:wrap;gap:10px}
+.anim .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.anim .seg button{border:0;background:var(--bg);padding:7px 12px;font:600 13px var(--f-body);color:var(--ink);cursor:pointer}
+.anim .seg button.on{background:var(--accent);color:var(--accent-ink)}
+.anim-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.anim-grid{grid-template-columns:1fr}}
+.acode{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:10px 0;font:13px/1.6 var(--f-mono);overflow-x:auto}
+.acode .ln{padding:0 12px;white-space:pre;transition:background .3s}
+.acode .ln i{display:inline-block;width:26px;color:#64748b;font-style:normal}
+.acode .ln.cur{background:#1e3a8a;box-shadow:inset 4px 0 0 #fbbf24}
+.amem{display:grid;gap:10px;align-content:start}
+.amem .frame{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg);display:grid;gap:8px}
+.amem .fname{font:600 13px var(--f-display);color:var(--muted)}
+.amem .ghost{opacity:.5;border-style:dashed}
+.amem .empty{margin:0;font-size:13px;color:var(--muted)}
+.amem .var{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font:15px var(--f-mono)}
+.amem .var>b{min-width:48px}
+.amem .cell{border:2px solid var(--ink);border-radius:4px;min-width:54px;text-align:center;padding:3px 8px;background:var(--paper)}
+.amem .cell s{color:var(--muted);margin-right:3px}
+.amem .cell.chg{animation:aflash 1.1s ease}
+.alias-tag{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 10px;font:600 13px var(--f-mono)}
+.alias-tag small{font-weight:400;opacity:.85}
+.refto{border:2px dashed var(--accent);border-radius:6px;padding:3px 8px;font:13px var(--f-body);color:var(--accent)}
+.copytag{font:12px var(--f-body);color:var(--muted)}
+.amem .pop{animation:apop .5s ease}
+.amem .fly .cell{animation:afly .9s ease}
+.alias-tag.pop{animation:aslide .8s ease}
+.acon b{font:600 13px var(--f-display);color:var(--muted)}
+.acon pre{margin:4px 0 0;background:#0f172a;color:#a7f3d0;border-radius:6px;padding:8px 10px;font:14px var(--f-mono);min-height:46px;white-space:pre}
+.anim .say{margin:0;font-size:15px;min-height:44px}
+.stepno{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font:600 12px var(--f-mono);margin-right:6px}
+.anim-ctl{display:flex;flex-wrap:wrap;gap:8px}
+.anim-ctl .btn:disabled{opacity:.4;cursor:default}
+@keyframes aflash{0%{background:#fde68a;color:#0b1220;transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes apop{0%{opacity:0;transform:scale(.85)}100%{opacity:1;transform:scale(1)}}
+@keyframes afly{0%{opacity:0;transform:translateX(-140px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes aslide{0%{opacity:0;transform:translateY(-36px)}100%{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.anim *{animation:none!important}}
+.mem{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.mem .frame{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 14px;display:grid;gap:6px;min-width:150px}
+.mem .frame>b{font-family:var(--f-display);font-size:13px;color:var(--muted);font-weight:600}
+.mem .shared{border:2px solid var(--accent)}
+.mem .box{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:15px}
+.mem .cell{border:2px solid var(--ink);border-radius:4px;min-width:48px;text-align:center;padding:2px 8px;background:var(--bg)}
+.mem .cell s{color:var(--muted);margin-right:4px}
+.mem .tag{font-family:var(--f-body);font-size:13px;color:var(--muted)}
+.mem .arrow{font-weight:700;color:var(--accent);font-size:14px;text-align:center;line-height:1.3}
+.mem .alias{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;row-gap:4px;font-family:var(--f-mono);font-size:15px}
+.mem .alias .nm{grid-column:1}
+.mem .alias .big{grid-column:2;grid-row:1 / span 2;padding:10px 12px}
+.arr1,.arr2{margin:2px 0}
+.aname{font:600 14px var(--f-mono);margin-bottom:4px}
+.aname small{font:12px var(--f-body);color:var(--muted);font-weight:400}
+.arr1 .cells{display:flex;flex-wrap:wrap;padding-left:2px}
+.arr1 .c{border:2px solid var(--ink);margin-left:-2px;margin-top:2px;min-width:54px;text-align:center;background:var(--paper);display:grid}
+.arr1 .c b{font:600 15px var(--f-mono);padding:6px 6px}
+.arr1 .c i{font:12px var(--f-mono);color:var(--muted);font-style:normal;border-top:1px solid var(--line);padding:2px 4px}
+.arr1 .c.oob{border-style:dashed;border-color:#dc2626;color:#dc2626;background:transparent}
+.oobnote{color:#dc2626;font-size:13px;margin:4px 0 0}
+.arr .rd,.arr .c.rd{background:color-mix(in srgb,var(--accent) 22%,var(--paper))}
+.arr .w{box-shadow:inset 0 0 0 3px var(--accent)}
+.arr .chg{animation:aflash 1.1s ease}
+.arr2 table{border-collapse:collapse;font:15px var(--f-mono);width:auto;min-width:0;margin:0}
+.arr2 th{font:12px var(--f-mono);color:var(--muted);padding:2px 6px;font-weight:400;background:none;text-transform:none;letter-spacing:0;border:0}
+.arr2 td{border:2px solid var(--ink);min-width:44px;width:auto;text-align:center;padding:6px 4px;background:var(--paper)}
+.arr2 tr.currow th{color:var(--accent);font-weight:700}
+.flat{margin-top:8px}
+.flat small{font-size:12px;color:var(--muted)}
+.flat>div{display:flex;flex-wrap:wrap;margin-top:2px}
+.flat span{border:1px solid var(--line);display:grid;text-align:center;min-width:42px;margin:0 -1px -1px 0;background:var(--paper)}
+.flat span b{font:600 12px var(--f-mono);padding:3px}
+.flat span i{font:10px var(--f-mono);color:var(--muted);font-style:normal}
+.avars{display:flex;flex-wrap:wrap;gap:6px}
+.anim-grid>*{min-width:0}
+.amem{min-width:0}
+.vchip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font:14px var(--f-mono);background:var(--bg)}
+.vchip.chg{animation:aflash 1.1s ease}
+.anim .seg.wrap{flex-wrap:wrap}
+.static{margin:10px 0}
+.fw{--fn:#7a3fd1;--fn-soft:#f1e9fd}
+.fw-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+@media (max-width:820px){.fw-grid2{grid-template-columns:1fr}}
+.fw .acode.sm{font-size:12px;line-height:1.5}
+.fw .acode .ln.fnline{color:#d9c8ff}
+.fw-mem{position:relative;display:grid;gap:10px;min-width:0;align-content:start}
+.fw-frame{border:2px solid var(--line);border-radius:10px;padding:8px 12px 10px;background:var(--bg);display:grid;gap:8px;position:relative;min-width:0}
+.fw-fname{font:700 13px var(--f-mono);color:var(--muted)}
+.fw-frame.fn{border-color:var(--fn);background:var(--fn-soft)}
+.fw-frame.fn .fw-fname{color:var(--fn)}
+.fw-frame.ghost{border-style:dashed;opacity:.55;background:transparent}
+.fw-frame.ghost p{margin:0;font-size:13px;color:var(--muted)}
+.fw-frame.pop{animation:fwpop .55s ease}
+@keyframes fwpop{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+.fw-blocks{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-start}
+.fw-ablk{display:grid;gap:4px;justify-items:start;min-width:0;max-width:100%;overflow-x:auto;padding-top:2px}
+.fw-aname{font:700 13px var(--f-mono)}
+.fw-aname small{font:12px var(--f-body);color:var(--muted);font-weight:400;margin-left:6px}
+.fw-lock{font:600 11px var(--f-body);color:var(--fn);background:var(--paper);border:1.5px solid var(--fn);border-radius:999px;padding:1px 8px;margin-left:8px;white-space:nowrap}
+.fw-row1{display:flex;padding-left:2px}
+.fw-row1.withaddr{padding-top:18px}
+.fw-cell{position:relative;border:2px solid var(--ink);margin-left:-2px;min-width:46px;background:var(--paper);display:grid;text-align:center;transition:background .3s}
+.fw-cell b{font:700 16px var(--f-mono);padding:6px 5px}
+.fw-cell i{font:11px var(--f-mono);font-style:normal;color:var(--muted);border-top:1px solid var(--line);padding:1px 3px}
+.fw-cell .ad{position:absolute;top:-18px;left:-2px;font:600 10px var(--f-mono);color:var(--accent);white-space:nowrap}
+.fw-cell .old{position:absolute;top:1px;right:3px;font:10px var(--f-mono);color:var(--muted);text-decoration:line-through}
+.fw-cell .tagx{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font:700 11px var(--f-mono);background:var(--fn);color:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap;z-index:5}
+.fw-row1.withaddr .fw-cell .tagx{bottom:calc(100% + 20px)}
+.fw-cell.band{background:#e3eaff}
+.fw-cell.hi{background:#ffd45c}
+.fw-cell.ok{background:#d9f5e4}
+.fw-cell.acc{background:#ffd45c;box-shadow:0 0 0 3px var(--fn)}
+.fw-cell.rd{background:var(--fn-soft);box-shadow:0 0 0 3px var(--fn)}
+.fw-cell.bad{background:#fde2e2;box-shadow:0 0 0 3px #d63b3b;animation:fwshake .5s}
+.fw-cell.chg b{animation:aflash 1.1s ease}
+@keyframes fwshake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+table.fw-grid{border-collapse:collapse;width:auto;min-width:0;margin:6px 0 0}
+table.fw-grid th{font:11px var(--f-mono);color:var(--muted);padding:2px 5px;font-weight:400;background:none;text-transform:none;letter-spacing:0;border:0}
+table.fw-grid td{padding:0;border:0;background:none}
+table.fw-grid .fw-cell{margin:0;min-width:42px}
+table.fw-grid .fw-cell b{font-size:15px;padding:5px 3px}
+table.fw-grid tr.band th{color:var(--accent);font-weight:700}
+.fw-stripcap{font-size:11px;color:var(--muted);margin-top:4px}
+.fw-strip{display:flex;flex-wrap:wrap}
+.fw-strip span{display:grid;text-align:center;min-width:26px;border:1px solid var(--line);margin:0 -1px -1px 0;background:var(--paper)}
+.fw-strip span b{font:700 11px var(--f-mono);padding:2px}
+.fw-strip span i{font:9px var(--f-mono);color:var(--muted);font-style:normal}
+.fw-strip span.band{background:#e3eaff}
+.fw-strip span.acc{background:#ffd45c}
+.fw-strip span.skip{background:#e9ecf3}
+.fw-params{display:flex;flex-wrap:wrap;gap:8px}
+.fw-param{display:flex;align-items:stretch;border:2px solid var(--fn);border-radius:8px;background:var(--paper);overflow:hidden;max-width:100%}
+.fw-param .pn{font:700 13px var(--f-mono);background:var(--fn);color:#fff;padding:4px 9px;display:grid;place-items:center}
+.fw-param .pv{font:600 13px var(--f-mono);padding:4px 10px;display:grid;place-items:center;min-width:40px;text-align:center;line-height:1.2}
+.fw-param .pv small{display:block;font:600 10px var(--f-mono);color:var(--accent)}
+.fw-param.addr .pv{color:var(--fn);font-family:var(--f-body);font-size:13px}
+.fw-param.chg .pv{animation:aflash 1.1s ease}
+.fw-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fw-chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font:13px var(--f-mono);background:var(--paper)}
+.fw-chip b{color:var(--accent)}
+.fw-chip.chg{animation:aflash 1.1s ease}
+svg.fw-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:4}
+svg.fw-links path{fill:none;stroke:#7a3fd1;stroke-width:3}
+svg.fw-links path.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:fwdraw .8s ease forwards}
+@keyframes fwdraw{to{stroke-dashoffset:0}}
+.fw-flychip{position:fixed;left:0;top:0;z-index:50;font:700 16px var(--f-mono);background:#ffd45c;color:#152036;border:2px solid #152036;border-radius:8px;padding:3px 9px;transition:transform .85s cubic-bezier(.3,.7,.2,1),opacity .3s;pointer-events:none}
+.fw .yes{color:#1f9d55;font-weight:700}.fw .no{color:#d63b3b;font-weight:700}
+@media (prefers-reduced-motion:reduce){.fw *,.fw-flychip{animation:none!important;transition:none!important}}
+.rules{margin:0;padding-left:20px;display:grid;gap:4px}
+table.mini{min-width:0;width:auto;font-size:15px;border:1px solid var(--line);border-radius:8px}
+table.mini td,table.mini th{padding:6px 12px}
+.snip{margin:0;font-family:var(--f-mono);font-size:13.5px;background:var(--code-bg);color:var(--code-fg);border-radius:6px;padding:6px 10px;white-space:pre;overflow-x:auto}
+.kbd{font-size:14px;color:var(--muted);margin-top:4px}
+.kbd .mono{color:var(--ink);background:var(--warn-soft);padding:1px 6px;border-radius:4px}
+.ask{margin-top:6px;font-weight:600}
+.vars{display:grid;gap:6px}
+.vars .mono{min-width:7.5ch}
+select.code{font-family:var(--f-mono);font-size:14px}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.recap div{border-left:3px solid var(--accent);padding:4px 12px;font-size:15px}
+.recap b{display:block;font-family:var(--f-display)}
+.note{background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:10px 14px;font-size:15px}
+.note.info{background:var(--accent-soft)}
+.note.ok{background:var(--ok-soft)}
+.submit-zone{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:14px}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score{font-family:var(--f-display);font-size:22px;font-weight:700}
+/* flowchart */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;color:var(--muted);cursor:pointer}
+.tab[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tool{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.tool svg{width:22px;height:16px}
+.tool[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tool:disabled{opacity:.45;cursor:not-allowed}
+.canvas-wrap{border:1px solid var(--line);border-radius:8px;overflow:auto;background:var(--paper);max-height:72vh}
+#fc{display:block;width:100%;min-width:520px;touch-action:none;user-select:none}
+#fc .gridline{stroke:var(--grid)}
+#fc .shape{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+#fc .shape.term{fill:var(--accent-soft)}
+#fc .shape-ln{fill:none;stroke:var(--ink);stroke-width:2}
+#fc .node.sel .shape-ln{stroke:var(--accent)}
+#fc .node.sel .shape{stroke:var(--accent);stroke-width:3}
+#fc .node.src .shape{stroke:var(--ok);stroke-width:3;stroke-dasharray:6 4}
+#fc text{fill:var(--ink);font-family:var(--f-body);font-size:15px;pointer-events:none}
+#fc .link{stroke:var(--ink);stroke-width:2;fill:none}
+#fc .link.sel{stroke:var(--accent);stroke-width:3}
+#fc .hit{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}
+#fc .node{cursor:grab}
+#fc .arrowhead{fill:var(--ink)}
+#fc .lbl-bg{fill:var(--paper)}
+.label-edit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:22px;text-align:center;color:var(--muted);display:grid;gap:10px;justify-items:center}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.preview-img{max-height:420px;border:1px solid var(--line);border-radius:8px}
+.checklist{display:grid;gap:4px;font-size:15px;list-style:none;padding:0;margin:0}
+.checklist li::before{content:"○ ";color:var(--muted)}
+.checklist li.ok::before{content:"● ";color:var(--ok)}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--warn-soft);border-radius:8px;padding:8px 12px;font-size:15px}
+.rating{display:flex;gap:6px;flex-wrap:wrap}
+.rating label{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;font-size:14px}
+.rating input{accent-color:var(--accent)}
+.receipt{font-family:var(--f-mono);font-size:15px;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.results div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.results span{display:block;font-size:13px;color:var(--muted)}
+.results b{font-family:var(--f-display);font-size:20px;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="bar"><div class="bar-in">
+  <div class="course">BITP 1113 Programming Technique<small>Lab 10 · Array (Part 2)</small></div>
+  <div class="who"><span id="whoName"></span><span id="syncChip" class="chip">Not started</span><button id="saveProg" class="btn ghost small" type="button" hidden title="Download a file with all your answers, to continue on another computer">Save progress file</button></div>
+</div></header>
+<div id="saveProgMsg" class="note info" role="status" hidden style="max-width:1100px;margin:10px auto 0"></div>
+
+<main id="app">
+  <!-- Gate -->
+  <section id="gate" class="sheet gate" aria-labelledby="gateTitle">
+    <div class="eyebrow">Before you start</div>
+    <h1 id="gateTitle">Lab 10: Array (Part 2)</h1>
+    <p class="lede">Eight activities on arrays and functions: the essentials, writing prototypes and calls, tracing 1-D and 2-D array functions with step-by-step animations, a bug hunt, and ten programs to write and run. Each activity opens after you submit the one before it, and your answers are recorded under your matric number.</p>
+    <form id="gateForm" class="sheet" style="padding:0;border:0" novalidate>
+      <div class="field">
+        <label for="inName">Full name</label>
+        <input id="inName" type="text" autocomplete="name" placeholder="As in your student ID">
+        <div id="errName" class="err" hidden></div>
+      </div>
+      <div class="field">
+        <label for="inMatric">Matric number</label>
+        <input id="inMatric" type="text" class="code" autocomplete="off" spellcheck="false" placeholder="B032410123">
+        <div class="hint" id="matricHint"></div>
+        <div id="errMatric" class="err" hidden></div>
+      </div>
+      <div class="field">
+        <label for="inGroup">Section / group</label>
+        <select id="inGroup"></select>
+        <div id="errGroup" class="err" hidden></div>
+      </div>
+      <div class="row"><button class="btn" type="submit" id="startBtn">Start the lab</button></div>
+      <div id="resumeNote" class="note info" hidden></div>
+      <div class="note" style="margin-top:4px"><b>Continuing from another computer?</b> On the first computer, press <b>Save progress file</b> at the top of the page. Copy that file here, then load it. You do not need to fill in the form above.<div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="loadProgBtn">Load progress file</button><input id="loadProg" type="file" accept=".json,application/json" hidden></div><div id="loadMsg" class="err" role="alert" hidden></div></div>
+    </form>
+  </section>
+
+  <!-- Workbook -->
+  <section id="work" hidden>
+    <ol class="steps" id="steps" aria-label="Activities"></ol>
+  </section>
+  <div id="panels" hidden></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+/* ============ CONFIG: edit these before hosting ============ */
+const CONFIG = {
+  // Paste your Google Apps Script web app URL (ends with /exec). Leave empty for preview mode.
+  SCRIPT_URL: "",
+  LAB_ID: "BITP1113-LAB10",
+  KIND: "Lab",                                   // "Lab" or "Lecture"
+  TITLE: "Lab 10: Array (Part 2)",
+  SHORT: "Lab 10",
+  FILE_TAG: "BITP1113_Lab10",
+  MANUAL_NOTE: "The bug explanations and code logic are marked by your lecturer.",
+  MATRIC_PATTERN: "^[A-Za-z][0-9]{9}$",
+  MATRIC_HINT: "One letter followed by 9 digits, e.g. B032410123",
+  // Leave empty [] to make students type their section freely.
+  GROUPS: ["S1G1", "S1G2", "S2G1", "S2G2"],
+  // true = lecturer version: no name/matric gate, every activity open, "Show answers" without filling in, nothing recorded
+  LECTURER_MODE: false,
+  // true  = students can open any activity, in any order (use this when you discuss selected questions in class)
+  // false = each activity opens only after the previous one is submitted
+  FREE_NAVIGATION: false,
+  // Questions marked "Discuss in class", as { activityId: ["questionId", ...] }. Leave {} for none.
+  DISCUSS: {}
+};
+/* =========================================================== */
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+/* ---------------- Activities ---------------- */
+const ID_ITEMS = [
+  ["total_marks","valid"],["2ndPlace","digit"],["float","keyword"],["student name","space"],["_count","valid"],
+  ["rate%","special"],["Main","valid"],["cgpa2026","valid"],["first-name","special"],["RM_price","valid"]
+];
+const REASONS = {valid:"Valid identifier", digit:"Invalid: starts with a digit", keyword:"Invalid: reserved keyword", space:"Invalid: contains a space", special:"Invalid: special character"};
+const DT_ITEMS = [
+  ["Number of students in a class", ["int"]],
+  ["A student's CGPA (e.g. 3.67)", ["double","float"]],
+  ["A grade letter (A, B, C)", ["char"]],
+  ["Whether a student has passed", ["bool"]],
+  ["Price of a nasi lemak in RM", ["double","float"]],
+  ["SST rate of 6% that must never change", ["const double","const float"]]
+];
+const DT_OPTIONS = ["int","double","float","char","bool","const double","const float","void"];
+const PR_ITEMS = [
+  ["cout << a / b;", "3"], ["cout << a % b;", "1"], ["cout << a / 2.0;", "3.5"], ["cout << a + b * c;", "17"],
+  ["cout << (a + b) * c;", "45"], ["cout << c % a;", "5"], ["int x = a++;", {x:"7", a:"8"}],
+  ["int y = ++c * b;", {y:"12", c:"6"}], ["b *= a + 1;", {b:"16"}], ["cout << a - b * c / 2;", "2"]
+];
+
+
+
+
+
+
+/* ================= Lab 10: Array (Part 2) — content ================= */
+/* ---- Function-call animations: main()'s memory, the function, and what the parameter holds ---- */
+function FwSim(arrays, vars = {}){
+  const S = {arrays: JSON.parse(JSON.stringify(arrays)), vars: {...vars}, fn: null, out: "", steps: []};
+  S.set = (name, at, v) => { const a = S.arrays[name]; a.vals[at] = v; };
+  S.get = (name, at) => S.arrays[name].vals[at];
+  S.call = (title, params, vars = {}) => { S.fn = {title, params, vars}; };
+  S.ret = () => { S.fn = null; };
+  S.snap = (line, say, o = {}) => {
+    S.steps.push({line, say, arrays: JSON.parse(JSON.stringify(S.arrays)), vars: {...S.vars}, fn: S.fn ? JSON.parse(JSON.stringify(S.fn)) : null,
+      out: S.out, hi: o.hi || [], ok: o.ok || [], bad: o.bad || [], acc: o.acc || [], rd: o.rd || [], band: o.band || null,
+      fly: o.fly || [], lock: o.lock || null, skip: o.skip || null});
+  };
+  return S;
+}
+const FA1 = (vals, extra = {}) => ({vals, type: "int", ...extra});
+const FA2 = (rows, extra = {}) => ({vals: rows.flat(), cols: rows[0].length, rows: rows.length, type: "int", ...extra});
+const fwPad = (v, w) => String(v).padStart(w, " ");
+
+/* ===================== Slides ===================== */
+const FW_BASE = 0xD0D4B8FB88;
+const FN_SRC = [
+  {type: "cover"},
+  {type: "static", kicker: "Overview", title: "Two ways to give an array to a function",
+   html: `<div class="cards">
+     <div class="card"><h3>1. Pass one element</h3><p>Same as passing an ordinary variable. The function gets a <b>copy of the value</b>, so it cannot change the element.</p>
+       <pre>void print_square(int x);
+...
+print_square(base[2]);   // sends 2</pre></div>
+     <div class="card fncard"><h3>2. Pass the whole array</h3><p>Write only the array <b>name</b>. C++ sends the <b>address</b> of the first element, so the function works on the <b>original</b> array.</p>
+       <pre>void multiply(int x[]);
+...
+multiply(base);          // sends the address</pre></div></div>
+     <div class="legend"><span><i style="background:var(--amber)"></i>value being copied or used</span><span><i style="background:var(--fn-soft);border-color:var(--fn)"></i>the function and its parameters</span><span><i style="background:var(--paper);border-color:var(--fn);border-style:solid;border-width:0 0 3px"></i>purple arrow: "this parameter holds the address of…"</span></div>`},
+
+  {kicker: "1-D · Pass one element", title: "Passing individual elements",
+   idea: "Each call sends <b>one value</b>. The parameter <code>x</code> is a separate box holding a copy, exactly like passing an ordinary <code>int</code>.",
+   code: ["void print_square(int);", "", "int main()", "{", "    int base[5] = {3, 7, 2, 4, 5};", "    for (int i = 0; i < 5; i++)", "        print_square(base[i]);", "    return 0;", "}", "", "void print_square(int x)", "{", "    cout << \" \" << x * x;", "}"], fnFrom: 11,
+   build(){
+     const s = FwSim({base: FA1([3, 7, 2, 4, 5])});
+     s.snap(5, "<code>base</code> has five elements in <b>main()</b>.");
+     for (let i = 0; i < 5; i++){
+       const v = s.get("base", i); s.vars.i = i;
+       s.call("print_square(int x)", [{n: "x", v}]);
+       s.snap(7, i === 0 ? `<code>print_square(base[0])</code>: the <b>value</b> 3 is copied into the parameter <code>x</code>. x is a new box, not base[0] itself.` : `i = ${i}: the value of <code>base[${i}]</code> (${v}) is copied into a new x.`, {hi: [["base", i]], fly: [{from: ["base", i], to: "param:x", text: v}]});
+       s.out += " " + v * v;
+       s.snap(13, `<code>x * x</code> = ${v} × ${v} = <b>${v * v}</b> is displayed.`, {hi: [["base", i]]});
+       if (i === 0){ s.ret(); s.snap(14, "The function ends and <code>x</code> is destroyed. <code>base[0]</code> is still 3: the function only had a copy."); }
+       else s.ret();
+     }
+     s.vars.i = 5; s.snap(6, "i = 5: the loop ends. Output: 9 49 4 16 25. <b>base was never changed</b>: each call only received a copy of one value.");
+     return s.steps; }},
+
+  {type: "static", kicker: "Why an address?", title: "Copying a whole array would be wasteful",
+   html: `<div class="cards">
+     <div class="card"><h3>If C++ copied the array</h3><p>An array of 20,000 <code>int</code> values passed by value would need another 20,000 elements inside the function, and every element copied across.</p>
+       <div class="big">80,000 bytes<small>copied on every call (20,000 × 4 bytes)</small></div></div>
+     <div class="card fncard"><h3>What C++ really does</h3><p>It passes only the <b>address</b> of the first element. The function uses that address to reach the caller's array.</p>
+       <div class="big">8 bytes<small>one address on a 64-bit build, however big the array</small></div></div></div>
+     <p class="note">That is why an array parameter behaves like a <b>reference parameter</b>: the function and the caller share the same elements.</p>`},
+
+  {kicker: "1-D · The array name", title: "The name of an array is an address",
+   idea: "<code>base</code> on its own means <b>the address of base[0]</b>. That address is what a function receives.",
+   code: ["int base[5] = {3, 7, 2, 4, 5};", "cout << base << endl;", "cout << &base[0] << endl;"],
+   build(){
+     const s = FwSim({base: FA1([3, 7, 2, 4, 5], {addr: FW_BASE})});
+     s.snap(1, "Five elements, each 4 bytes, at consecutive addresses (shown above each element).");
+     s.out = "000000D0D4B8FB88\n"; s.snap(2, "<code>cout &lt;&lt; base</code> does not display the values. It displays an <b>address</b>: …FB88, where base[0] starts.", {hi: [["base", 0]]});
+     s.out += "000000D0D4B8FB88\n"; s.snap(3, "<code>&amp;base[0]</code> (the address of the first element) is the <b>same</b> address. So <code>base</code> and <code>&amp;base[0]</code> mean the same thing.", {hi: [["base", 0]]});
+     s.snap(3, "So a call such as <code>multiply(base)</code> passes this address, not the five values. The next slide shows what the function does with it.", {hi: [["base", 0]]});
+     return s.steps; }},
+
+  {kicker: "1-D · Pass the whole array", title: "The function changes the original array",
+   idea: "<code>x</code> holds the <b>address</b> of base[0]. Every <code>x[i]</code> follows that address to <b>base[i]</b> in main(), so changes stay after the function ends.",
+   code: ["void multiply(int x[]);", "", "int main()", "{", "    int base[5] = {3, 7, 2, 4, 5};", "    multiply(base);", "    return 0;", "}", "", "void multiply(int x[])", "{", "    for (int i = 0; i < 5; i++)", "        x[i] *= 2;", "}"], fnFrom: 10,
+   build(){
+     const s = FwSim({base: FA1([3, 7, 2, 4, 5], {addr: FW_BASE})});
+     s.snap(5, "<code>base</code> is in main(): 3 7 2 4 5.");
+     s.snap(6, "<code>multiply(base)</code>: only the <b>name</b> is written, so the <b>address</b> of base[0] is passed. No values are copied.", {hi: [["base", 0]]});
+     s.call("multiply(int x[])", [{n: "x", addr: "base", at: 0}]);
+     s.snap(10, "multiply() starts. <code>x</code> holds the address …FB88: the purple arrow shows that x <b>refers to base</b>. No new array is created.", {fly: [{from: ["base", 0], to: "param:x", text: "…FB88"}]});
+     for (let i = 0; i < 5; i++){
+       s.fn.vars.i = i; const v = s.get("base", i);
+       s.set("base", i, v * 2);
+       s.snap(13, `i = ${i}: <code>x[${i}] *= 2</code> goes through the address to <b>base[${i}]</b>: ${v} becomes ${v * 2}.`, {acc: [["base", i, `x[${i}]`]]});
+     }
+     s.fn.vars.i = 5; s.snap(12, "i = 5: the loop stops.");
+     s.ret(); s.snap(14, "multiply() ends and <code>x</code> disappears, but the changes were made <b>in base itself</b>: 6 14 4 8 10.", {ok: [["base", 0], ["base", 1], ["base", 2], ["base", 3], ["base", 4]]});
+     s.snap(7, "Back in main(), <code>base</code> holds 6 14 4 8 10. An array parameter works like a <b>reference parameter</b>, but without the <code>&amp;</code> symbol.");
+     return s.steps; }},
+
+  {type: "static", kicker: "1-D · The rules", title: "How to write the call and the parameter",
+   html: `<table class="sum"><thead><tr><th>Code</th><th></th><th>Why</th></tr></thead><tbody>
+     <tr><td><code>multiply(base);</code></td><td class="yes">Correct</td><td>Call with the array <b>name only</b>.</td></tr>
+     <tr><td><code>multiply(base[]);</code></td><td class="no">Error</td><td>No brackets in the call.</td></tr>
+     <tr><td><code>multiply(base[5]);</code></td><td class="no">Error</td><td>Sends one <code>int</code>, not the array (and base[5] is outside the array).</td></tr>
+     <tr><td><code>void multiply(int x[])</code></td><td class="yes">Correct</td><td>The parameter is an array type. The size is not needed.</td></tr>
+     <tr><td><code>void multiply(int x[5])</code></td><td class="yes">Allowed</td><td>The compiler <b>ignores</b> the 5.</td></tr>
+     <tr><td><code>void multiply(int &amp;x[])</code></td><td class="no">Error</td><td>Do not write <code>&amp;</code>: an array parameter already refers to the caller's array.</td></tr>
+     <tr><td><code>int[] makeArray()</code></td><td class="no">Error</td><td>A function cannot <b>return</b> an array. Pass one in and fill it instead.</td></tr>
+     <tr><td><code>double average(const int x[])</code></td><td class="yes">Correct</td><td><code>const</code>: the function can read the array but not change it.</td></tr>
+     </tbody></table>`},
+
+  {kicker: "1-D · Pass the size too", title: "The function needs to be told the size",
+   idea: "<code>list</code> is only an address, so the function cannot work out how many elements there are. Pass the size as a <b>second parameter</b>.",
+   code: ["#define SIZE 7", "void reverseOrder(int [], int);", "", "int main()", "{", "    int numbers[SIZE] = {1, 2, 3, 4, 5, 6, 7};", "    reverseOrder(numbers, SIZE);", "    return 0;", "}", "", "void reverseOrder(int list[], int arraySize)", "{", "    for (int i = arraySize - 1; i >= 0; i--)", "        cout << list[i] << \"\\t\";", "}"], fnFrom: 11,
+   build(){
+     const s = FwSim({numbers: FA1([1, 2, 3, 4, 5, 6, 7])});
+     s.snap(6, "Seven numbers in main().");
+     s.call("reverseOrder(int list[], int arraySize)", [{n: "list", addr: "numbers", at: 0}, {n: "arraySize", v: 7}]);
+     s.snap(11, "Two parameters: <code>list</code> gets the <b>address</b> of numbers[0]; <code>arraySize</code> gets a <b>copy</b> of the value 7.", {fly: [{from: ["numbers", 0], to: "param:list", text: "address"}, {from: "code", to: "param:arraySize", text: 7}]});
+     for (let i = 6; i >= 0; i--){
+       s.fn.vars.i = i; s.out += s.get("numbers", i) + "\t";
+       s.snap(14, i === 6 ? "i starts at arraySize − 1 = 6, the last element. <code>list[6]</code> is <code>numbers[6]</code>: 7 is displayed." : `i = ${i}: <code>list[${i}]</code> is numbers[${i}]: ${s.get("numbers", i)}.`, {rd: [["numbers", i, `list[${i}]`]]});
+     }
+     s.fn.vars.i = -1; s.snap(13, "i = −1: the loop stops. Output: 7 6 5 4 3 2 1. The function only <b>read</b> the array.");
+     s.snap(13, "Why pass the size? Inside the function, <code>sizeof(list)</code> is 8 (the size of an address on a 64-bit build), while <code>sizeof(numbers)</code> in main() is 28. Only main() knows the real size.");
+     s.ret(); s.snap(8, "reverseOrder() ends. numbers is unchanged.");
+     return s.steps; }},
+
+  {kicker: "1-D · const array parameter", title: "Protecting the array with const",
+   idea: "With <code>const int x[]</code> the function still reaches the original array through the address, but it may only <b>read</b> it. Any change is a compile error.",
+   code: ["double average(const int x[]);", "", "int main()", "{", "    int base[5] = {3, 7, 2, 4, 5};", "    double ave = average(base);", "    cout << ave;", "    return 0;", "}", "", "double average(const int x[])", "{", "    double sum = 0;", "    for (int i = 0; i < 5; i++)", "        sum += x[i];", "    // x[0] = 0;   compile error", "    return sum / 5.0;", "}"], fnFrom: 11,
+   build(){
+     const s = FwSim({base: FA1([3, 7, 2, 4, 5])}, {ave: "?"});
+     s.snap(5, "The array in main().");
+     s.call("average(const int x[])", [{n: "x", addr: "base", at: 0}]);
+     s.snap(11, "<code>x</code> receives the address of base[0], as before. <code>const</code> makes base <b>read-only</b> inside average().", {lock: "base", fly: [{from: ["base", 0], to: "param:x", text: "…FB88"}]});
+     s.fn.vars.sum = 0; s.snap(13, "<code>sum</code> starts at 0.", {lock: "base"});
+     let sum = 0;
+     for (let i = 0; i < 5; i++){ sum += s.get("base", i); s.fn.vars.i = i; s.fn.vars.sum = sum;
+       s.snap(15, `i = ${i}: <b>reads</b> <code>x[${i}]</code> (base[${i}] = ${s.get("base", i)}). sum = ${sum}.`, {lock: "base", rd: [["base", i, `x[${i}]`]]}); }
+     s.snap(16, "If the function tried <code>x[0] = 0;</code> the compiler would stop it: <b>you cannot assign to a variable that is const</b> (Visual Studio error C3892). base stays safe.", {lock: "base", bad: [["base", 0]]});
+     s.snap(17, "<code>return sum / 5.0</code> sends back <b>4.2</b>.", {lock: "base", fly: [{from: "fn", to: "var:ave", text: "4.2"}]});
+     s.ret(); s.vars.ave = 4.2; s.snap(6, "The returned value is stored in <code>ave</code>.");
+     s.out = "4.2"; s.snap(7, "Displays <b>4.2</b>. base is still 3 7 2 4 5.");
+     return s.steps; }},
+
+  {kicker: "2-D · Pass one element", title: "Passing one element of a 2-D array",
+   idea: "<code>ary1[i][j]</code> with both subscripts is one <code>int</code>. It is passed by value, just like a 1-D element.",
+   code: ["void print(int a);", "", "int main()", "{", "    int ary1[4][3] = {{1, 2, 3}, {2, 4, 6},", "                      {3, 6, 9}, {3, 2, 1}};", "    for (int i = 0; i < 4; i++)", "    {", "        for (int j = 0; j < 3; j++)", "            print(ary1[i][j]);", "        cout << endl;", "    }", "    return 0;", "}", "", "void print(int a)", "{", "    cout << a << \"\\t\";", "}"], fnFrom: 16,
+   build(){
+     const s = FwSim({ary1: FA2([[1, 2, 3], [2, 4, 6], [3, 6, 9], [3, 2, 1]])});
+     s.snap(5, "4 rows × 3 columns in main().");
+     s.vars.i = 0;
+     for (let j = 0; j < 3; j++){ s.vars.j = j; const v = s.get("ary1", j);
+       s.call("print(int a)", [{n: "a", v}]); s.out += v + "\t";
+       s.snap(10, `<code>print(ary1[0][${j}])</code>: the value ${v} is copied into <code>a</code> and displayed.`, {hi: [["ary1", j]], band: {arr: "ary1", row: 0}, fly: [{from: ["ary1", j], to: "param:a", text: v}]}); s.ret(); }
+     delete s.vars.j; s.out += "\n"; s.snap(11, "<code>endl</code> after the inner loop ends the row.", {band: {arr: "ary1", row: 0}});
+     for (let r = 1; r < 4; r++){ s.vars.i = r; const vs = [0, 1, 2].map(c => s.get("ary1", r * 3 + c)); s.out += vs.join("\t") + "\t\n";
+       s.snap(10, `Row ${r}: print() is called 3 times, with copies of ${vs.join(", ")}.`, {band: {arr: "ary1", row: r}}); }
+     s.vars.i = 4; s.snap(7, "Done. print() received 12 separate copies; ary1 was never changed.");
+     return s.steps; }},
+
+  {kicker: "2-D · Pass a row", title: "Passing one row of a 2-D array",
+   idea: "<code>table[row]</code> with <b>one</b> subscript is the address of the first element of that row. The function sees the row as a 1-D array <code>x</code>.",
+   code: ["const int MAX_ROWS = 5;", "const int MAX_COLS = 4;", "void print_sqr(const int x[]);", "", "int main()", "{", "    int table[MAX_ROWS][MAX_COLS] = {{0, 1, 2, 3},", "        {10, 11, 12, 13}, {20, 21, 22, 23},", "        {30, 31, 32, 33}, {40, 41, 42, 43}};", "    for (int row = 0; row < MAX_ROWS; row++)", "        print_sqr(table[row]);", "    return 0;", "}", "", "void print_sqr(const int x[])", "{", "    for (int col = 0; col < MAX_COLS; col++)", "        cout << setw(6) << x[col] * x[col];", "    cout << endl;", "}"], fnFrom: 15, small: true,
+   build(){
+     const T = [[0, 1, 2, 3], [10, 11, 12, 13], [20, 21, 22, 23], [30, 31, 32, 33], [40, 41, 42, 43]];
+     const s = FwSim({table: FA2(T)});
+     s.snap(7, "The table in main(): 5 rows × 4 columns.");
+     for (let r = 0; r < 5; r++){
+       s.vars.row = r;
+       s.call("print_sqr(const int x[])", [{n: "x", addr: "table", at: r * 4, label: `table[${r}]`}]);
+       if (r < 2){
+         s.snap(11, r === 0 ? "<code>print_sqr(table[0])</code>: <code>table[0]</code> is the <b>address of row 0</b>. x points to table[0][0]." : "<code>print_sqr(table[1])</code>: now x points to the start of <b>row 1</b>. So x[0] is table[1][0].", {band: {arr: "table", row: r}, fly: [{from: ["table", r * 4], to: "param:x", text: `table[${r}]`}]});
+         for (let c = 0; c < 4; c++){ s.fn.vars.col = c; const v = T[r][c]; s.out += fwPad(v * v, 6);
+           s.snap(18, `<code>x[${c}]</code> is table[${r}][${c}] = ${v}. Displays ${v * v}.`, {band: {arr: "table", row: r}, rd: [["table", r * 4 + c, `x[${c}]`]]}); }
+         s.out += "\n"; s.snap(19, "endl. The function ends; the next call gets the next row.", {band: {arr: "table", row: r}});
+       } else {
+         s.out += T[r].map(v => fwPad(v * v, 6)).join("") + "\n";
+         s.snap(11, `<code>print_sqr(table[${r}])</code>: x points to row ${r}; its four squares are displayed.`, {band: {arr: "table", row: r}});
+       }
+       s.ret();
+     }
+     s.vars.row = 5; s.snap(10, "row = 5: done. Each call received the address of a <b>different row</b>.");
+     return s.steps; }},
+
+  {kicker: "2-D · Pass the whole array", title: "Why the column size must be given",
+   idea: "<code>int x[][MAX_COLS]</code>: the row size may be left out, but the <b>column size is required</b>. C++ needs it to find where each row starts in memory.",
+   code: ["const int MAX_ROWS = 5;", "const int MAX_COLS = 4;", "double average(int x[][MAX_COLS]);", "", "int main()", "{", "    int table[MAX_ROWS][MAX_COLS] = { ... };", "    double ave = average(table);", "    cout << ave;", "    return 0;", "}", "", "double average(int x[][MAX_COLS])", "{", "    double sum = 0;", "    for (int i = 0; i < MAX_ROWS; i++)", "        for (int j = 0; j < MAX_COLS; j++)", "            sum += x[i][j];", "    return sum / (MAX_ROWS * MAX_COLS);", "}"], fnFrom: 13, small: true,
+   build(){
+     const T = [[0, 1, 2, 3], [10, 11, 12, 13], [20, 21, 22, 23], [30, 31, 32, 33], [40, 41, 42, 43]];
+     const s = FwSim({table: FA2(T, {strip: true})}, {ave: "?"});
+     s.snap(7, "The table in main(), and the same 20 elements as they sit in memory: one block, row by row.");
+     s.call("average(int x[][MAX_COLS])", [{n: "x", addr: "table", at: 0}]);
+     s.snap(8, "<code>average(table)</code>: only the name, so x receives the address of table[0][0].", {fly: [{from: ["table", 0], to: "param:x", text: "address"}]});
+     s.snap(18, "How does C++ find <code>x[2][1]</code> from one start address? It must <b>skip 2 whole rows</b>…", {skip: {arr: "table", n: 8}, band: {arr: "table", row: 2}});
+     s.snap(18, "…each row is MAX_COLS = <b>4</b> elements, so skip 2 × 4 = 8, then go 1 more: element 9 in memory, which is <b>21</b>.", {skip: {arr: "table", n: 8}, acc: [["table", 9, "x[2][1]"]]});
+     s.snap(13, "That is why the parameter must say <code>[MAX_COLS]</code>. Without the column size, C++ cannot tell where row 2 starts. <code>int x[][]</code> is a compile error.", {acc: [["table", 9, "x[2][1]"]]});
+     let sum = 0; s.fn.vars.sum = 0;
+     for (let r = 0; r < 5; r++){ const rs = T[r].reduce((a, b) => a + b, 0); sum += rs; s.fn.vars.i = r; s.fn.vars.sum = sum;
+       s.snap(18, `Row ${r}: the inner loop adds ${T[r].join(" + ")} = ${rs}. sum = ${sum}.`, {band: {arr: "table", row: r}}); }
+     delete s.fn.vars.i;
+     s.snap(19, "<code>return 430 / (5 × 4)</code> sends back <b>21.5</b>.", {fly: [{from: "fn", to: "var:ave", text: "21.5"}]});
+     s.ret(); s.vars.ave = 21.5; s.out = "21.5"; s.snap(9, "ave = 21.5 is displayed.");
+     return s.steps; }},
+
+  {kicker: "Putting it together", title: "A function that fills a result array",
+   idea: "<code>checkAnswer</code> receives three arrays. It <b>reads</b> key and answer, and <b>writes</b> each student's mark into <code>checked</code>, which belongs to main().",
+   code: ["#define NUM_STUD 3", "#define NUM_QUES 4", "void checkAnswer(char[], char[][NUM_QUES], int, int, int[]);", "", "int main()", "{", "    char key[NUM_QUES] = {'C', 'A', 'B', 'D'};", "    char answer[NUM_STUD][NUM_QUES] = {{'C','A','D','D'},", "        {'C','A','B','D'}, {'C','C','C','A'}};", "    int checked[NUM_STUD];", "    checkAnswer(key, answer, NUM_STUD, NUM_QUES, checked);", "    return 0;", "}", "", "void checkAnswer(char key[], char answer[][NUM_QUES],", "                 int numStud, int numQues, int checked[])", "{", "    for (int i = 0; i < numStud; i++)", "        checked[i] = 0;", "    for (int i = 0; i < numStud; i++)", "    {", "        for (int j = 0; j < numQues; j++)", "            if (answer[i][j] == key[j])", "                checked[i] += 1;", "        cout << \"Student \" << i << \": \" << checked[i] << \"/\" << numQues << endl;", "    }", "}"], fnFrom: 15, small: true,
+   build(){
+     const K = ["C", "A", "B", "D"], ANS = [["C", "A", "D", "D"], ["C", "A", "B", "D"], ["C", "C", "C", "A"]];
+     const s = FwSim({key: FA1([...K], {type: "char"}), answer: FA2(ANS, {type: "char"}), checked: FA1(["?", "?", "?"])});
+     s.snap(10, "Three arrays in main(). <code>checked</code> has no values yet.");
+     s.call("checkAnswer(…)", [{n: "key", addr: "key", at: 0}, {n: "answer", addr: "answer", at: 0}, {n: "numStud", v: 3}, {n: "numQues", v: 4}, {n: "checked", addr: "checked", at: 0}]);
+     s.snap(11, "Three <b>addresses</b> (key, answer, checked) and two <b>copies</b> (3 and 4) are passed.", {fly: [{from: ["key", 0], to: "param:key", text: "address"}, {from: ["answer", 0], to: "param:answer", text: "address"}, {from: ["checked", 0], to: "param:checked", text: "address"}]});
+     for (let i = 0; i < 3; i++) s.set("checked", i, 0);
+     s.snap(19, "The first loop sets <code>checked[0..2] = 0</code>. The zeros are written <b>straight into main()'s array</b>.", {ok: [["checked", 0], ["checked", 1], ["checked", 2]]});
+     s.fn.vars.i = 0;
+     for (let j = 0; j < 4; j++){ s.fn.vars.j = j; const same = ANS[0][j] === K[j];
+       if (same) s.set("checked", 0, s.get("checked", 0) + 1);
+       s.snap(same ? 24 : 23, `Student 0, question ${j}: answer[0][${j}] = '${ANS[0][j]}', key[${j}] = '${K[j]}'. ${same ? "Same, so <code>checked[0] += 1</code>." : "Different: no mark."}`,
+         {rd: [["answer", j, `answer[0][${j}]`], ["key", j, `key[${j}]`]], acc: same ? [["checked", 0, "checked[0]"]] : [], band: {arr: "answer", row: 0}}); }
+     delete s.fn.vars.j; s.out += "Student 0: 3/4\n"; s.snap(25, "Displays <b>Student 0: 3/4</b>.", {band: {arr: "answer", row: 0}});
+     for (let i = 1; i < 3; i++){ s.fn.vars.i = i; const m = ANS[i].filter((a, j) => a === K[j]).length; s.set("checked", i, m); s.out += `Student ${i}: ${m}/4\n`;
+       s.snap(25, `Student ${i}: the inner loop compares all 4 answers with the key; ${m} match, so checked[${i}] = ${m}.`, {band: {arr: "answer", row: i}, acc: [["checked", i, `checked[${i}]`]]}); }
+     s.ret(); s.snap(12, "checkAnswer() ends. <code>checked</code> in main() now holds <b>3 4 1</b>: the function gave back a whole array of results <b>without return</b>.", {ok: [["checked", 0], ["checked", 1], ["checked", 2]]});
+     return s.steps; }},
+
+  {type: "static", kicker: "Summary", title: "What the function receives",
+   html: `<table class="sum"><thead><tr><th>You pass</th><th>Call</th><th>Parameter</th><th>The function gets</th><th>Can it change the caller's array?</th></tr></thead><tbody>
+     <tr><td>One element</td><td><code>f(a[i])</code></td><td><code>int x</code></td><td>a copy of one value</td><td class="no">No</td></tr>
+     <tr><td>Whole 1-D array</td><td><code>f(a, n)</code></td><td><code>int x[], int n</code></td><td>the address of a[0], plus the size</td><td class="yes">Yes</td></tr>
+     <tr><td>Whole array, read only</td><td><code>f(a, n)</code></td><td><code>const int x[], int n</code></td><td>the address, read-only</td><td class="no">No (compile error)</td></tr>
+     <tr><td>One 2-D element</td><td><code>f(t[r][c])</code></td><td><code>int x</code></td><td>a copy of one value</td><td class="no">No</td></tr>
+     <tr><td>One row of a 2-D array</td><td><code>f(t[r])</code></td><td><code>int x[]</code></td><td>the address of that row</td><td class="yes">Yes (that row)</td></tr>
+     <tr><td>Whole 2-D array</td><td><code>f(t)</code></td><td><code>int x[][COLS]</code></td><td>the address of t[0][0]</td><td class="yes">Yes</td></tr>
+     </tbody></table>
+     <p class="note">No <code>&amp;</code> for array parameters, no brackets in the call, and a function cannot return an array: pass the array in and let the function fill it.</p>`}
+];
+
+
+FN_SRC.forEach(sl => { if (sl.build) sl.steps = sl.build(); });
+const FN_PROGS = {elem: FN_SRC[2], name: FN_SRC[4], whole: FN_SRC[5], size: FN_SRC[7], cnst: FN_SRC[8], el2d: FN_SRC[9], row: FN_SRC[10], whole2d: FN_SRC[11], check: FN_SRC[12]};
+const FN_LABEL = {elem: "Pass one element", name: "Name = address", whole: "Pass the whole array", size: "Pass the size", cnst: "const array", el2d: "2-D: one element", row: "2-D: one row", whole2d: "2-D: whole array", check: "Fill a result array"};
+const fwFmt = (a, v) => a.type === "char" && v !== "?" ? `'${v}'` : String(v);
+const fwHex = (base, i) => (base + 4 * i).toString(16).toUpperCase().slice(-4);
+const fwIn = (list, name, at) => list.find(x => x[0] === name && x[1] === at);
+function fwCell(name, a, i, st, prev){
+  const v = a.vals[i], old = prev && prev.arrays[name] ? prev.arrays[name].vals[i] : v;
+  const acc = fwIn(st.acc, name, i), rd = fwIn(st.rd, name, i), tag = (acc || rd) ? (acc || rd)[2] : null;
+  const band = st.band && st.band.arr === name && a.cols && Math.floor(i / a.cols) === st.band.row;
+  const cls = ["fw-cell", fwIn(st.hi, name, i) ? "hi" : "", fwIn(st.ok, name, i) ? "ok" : "", acc ? "acc" : "", rd ? "rd" : "", fwIn(st.bad, name, i) ? "bad" : "", band ? "band" : "", old !== v ? "chg" : ""].join(" ");
+  return `<div class="${cls}" data-arr="${name}" data-at="${i}">${a.addr ? `<span class="ad">…${fwHex(a.addr, i)}</span>` : ""}${old !== v && old !== "?" ? `<span class="old">${esc(fwFmt(a, old))}</span>` : ""}<b>${esc(fwFmt(a, v))}</b>${a.cols ? "" : `<i>[${i}]</i>`}${tag ? `<span class="tagx">${esc(tag)}</span>` : ""}</div>`;
+}
+function fwArray(name, a, st, prev){
+  const lock = st.lock === name && st.fn ? `<span class="fw-lock">read-only inside ${esc(st.fn.title.split("(")[0])}()</span>` : "";
+  if (!a.cols) return `<div class="fw-ablk"><div class="fw-aname">${name}<small>${a.type} ${name}[${a.vals.length}]</small>${lock}</div><div class="fw-row1${a.addr ? " withaddr" : ""}">${a.vals.map((_, i) => fwCell(name, a, i, st, prev)).join("")}</div></div>`;
+  const head = `<tr><th></th>${Array.from({length: a.cols}, (_, c) => `<th>[${c}]</th>`).join("")}</tr>`;
+  const body = Array.from({length: a.rows}, (_, r) => `<tr class="${st.band && st.band.arr === name && st.band.row === r ? "band" : ""}"><th>[${r}]</th>${Array.from({length: a.cols}, (_, c) => `<td>${fwCell(name, a, r * a.cols + c, st, prev)}</td>`).join("")}</tr>`).join("");
+  const strip = a.strip ? `<div class="fw-stripcap">In memory: one block, row by row</div><div class="fw-strip">${a.vals.map((v, i) => {
+      const band = st.band && st.band.arr === name && Math.floor(i / a.cols) === st.band.row, acc = fwIn(st.acc, name, i), skip = st.skip && st.skip.arr === name && i < st.skip.n;
+      return `<span class="${acc ? "acc" : skip ? "skip" : band ? "band" : ""}"><b>${v}</b><i>${i}</i></span>`; }).join("")}</div>` : "";
+  return `<div class="fw-ablk"><div class="fw-aname">${name}<small>${a.type} ${name}[${a.rows}][${a.cols}]</small>${lock}</div><table class="fw-grid">${head}${body}</table>${strip}</div>`;
+}
+function fwHTML(list, prog, k, animate){
+  const P = FN_PROGS[prog], st = P.steps[k], prev = animate && k > 0 ? P.steps[k - 1] : null;
+  const vars = Object.entries(st.vars).map(([n, v]) => `<span class="fw-chip${prev && prev.vars[n] !== v ? " chg" : ""}" data-var="${n}">${esc(n)} = <b>${esc(v)}</b></span>`).join("");
+  let fnHTML;
+  if (st.fn){
+    const isNew = !prev || !prev.fn || prev.fn.title !== st.fn.title || (JSON.stringify(prev.fn.params) !== JSON.stringify(st.fn.params) && !st.fn.params.some(p => p.addr));
+    const params = st.fn.params.map(p => p.addr
+      ? `<div class="fw-param addr" data-p="${p.n}"><span class="pn">${esc(p.n)}</span><span class="pv">address of ${esc(p.label || `${p.addr}[${p.at || 0}]`)}${P.steps[0].arrays[p.addr].addr ? `<small>…${fwHex(P.steps[0].arrays[p.addr].addr, p.at)}</small>` : ""}</span></div>`
+      : `<div class="fw-param${prev && prev.fn && (prev.fn.params.find(q => q.n === p.n) || {}).v !== p.v ? " chg" : ""}" data-p="${p.n}"><span class="pn">${esc(p.n)}</span><span class="pv">${esc(p.v)}</span></div>`).join("");
+    const fvars = Object.entries(st.fn.vars).map(([n, v]) => `<span class="fw-chip${prev && prev.fn && prev.fn.vars[n] !== v ? " chg" : ""}">${esc(n)} = <b>${esc(v)}</b></span>`).join("");
+    fnHTML = `<div class="fw-frame fn${isNew && animate ? " pop" : ""}" data-fn="1"><div class="fw-fname">${esc(st.fn.title)}</div><div class="fw-params">${params}</div>${fvars ? `<div class="fw-chips">${fvars}</div>` : ""}</div>`;
+  } else fnHTML = `<div class="fw-frame ghost" data-fn="1"><div class="fw-fname">function</div><p>not running</p></div>`;
+  const code = P.code.map((t, i) => `<div class="ln${P.fnFrom && i + 1 >= P.fnFrom ? " fnline" : ""}${i + 1 === st.line ? " cur" : ""}"><i>${i + 1}</i>${esc(t) || " "}</div>`).join("");
+  const btn = (act, label, dis) => `<button type="button" class="btn ghost small" onclick="fnDo(this,'${act}')"${dis ? " disabled" : ""}>${label}</button>`;
+  return `${list.length > 1 ? `<div class="anim-top"><div class="seg wrap">${list.map(q => `<button type="button" class="${q === prog ? "on" : ""}" onclick="fnDo(this,'prog:${q}')">${esc(FN_LABEL[q])}</button>`).join("")}</div></div>` : ""}
+    <div class="fw-grid2"><div class="acode${P.small ? " sm" : ""}">${code}</div>
+    <div class="fw-mem"><div class="fw-frame main"><div class="fw-fname">main()</div><div class="fw-blocks">${Object.entries(st.arrays).map(([n, a]) => fwArray(n, a, st, prev)).join("")}</div>${vars ? `<div class="fw-chips">${vars}</div>` : ""}</div>
+      ${fnHTML}<div class="acon"><b>Console</b><pre>${esc(st.out) || " "}</pre></div>
+      <svg class="fw-links"><defs><marker id="fwah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a3fd1"/></marker></defs></svg></div></div>
+    <p class="say"><span class="stepno">Step ${k + 1} of ${P.steps.length}</span> ${st.say}</p>
+    <div class="anim-ctl">${btn("reset", "⟲ Start again", k === 0)}${btn("back", "◀ Back", k === 0)}${btn("next", "Next ▶", k === P.steps.length - 1)}${btn("play", "▶ Play all", false)}</div>`;
+}
+function fwLinks(root, st, prev, animate){
+  const svg = root.querySelector(".fw-links"), mem = root.querySelector(".fw-mem"); if (!svg || !st.fn) return;
+  const M = mem.getBoundingClientRect();
+  st.fn.params.filter(p => p.addr).forEach((p, k) => {
+    const from = mem.querySelector(`[data-p="${p.n}"]`), to = mem.querySelector(`.fw-cell[data-arr="${p.addr}"][data-at="${p.at}"]`);
+    if (!from || !to) return;
+    const F = from.getBoundingClientRect(), T = to.getBoundingClientRect();
+    const x1 = F.left - M.left + 14 + k * 6, y1 = F.top - M.top, x2 = T.left - M.left + 10, y2 = T.bottom - M.top + 2, midY = (y1 + y2) / 2;
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M${x1},${y1} C${x1},${midY} ${x2},${midY + 30} ${x2},${y2 + 6}`); path.setAttribute("marker-end", "url(#fwah)");
+    svg.appendChild(path);
+    const was = prev && prev.fn && prev.fn.params.find(q => q.n === p.n && q.addr);
+    if (animate && (!was || was.at !== p.at)){ const len = path.getTotalLength(); path.style.setProperty("--len", len); path.classList.add("draw"); }
+  });
+}
+function fwRect(root, spec){
+  if (Array.isArray(spec)) return root.querySelector(`.fw-cell[data-arr="${spec[0]}"][data-at="${spec[1]}"]`);
+  if (spec.startsWith("param:")) return root.querySelector(`[data-p="${spec.slice(6)}"] .pv`);
+  if (spec.startsWith("var:")) return root.querySelector(`[data-var="${spec.slice(4)}"]`);
+  if (spec === "fn") return root.querySelector("[data-fn] .fw-fname");
+  if (spec === "code") return root.querySelector(".acode .ln.cur");
+  return null;
+}
+function fwFly(root, f){
+  const a = fwRect(root, f.from), b = fwRect(root, f.to); if (!a || !b) return;
+  const A = a.getBoundingClientRect(), B = b.getBoundingClientRect();
+  const chip = document.createElement("div"); chip.className = "fw-flychip"; chip.textContent = f.text; document.body.appendChild(chip);
+  const w = chip.offsetWidth, h = chip.offsetHeight;
+  chip.style.transform = `translate(${A.left + A.width / 2 - w / 2}px, ${A.top + A.height / 2 - h / 2}px)`; chip.getBoundingClientRect();
+  chip.style.transform = `translate(${B.left + B.width / 2 - w / 2}px, ${B.top + B.height / 2 - h / 2}px)`;
+  setTimeout(() => { chip.style.opacity = "0"; }, 900); setTimeout(() => chip.remove(), 1300);
+}
+function fnWidget(list, prog){ prog = prog || list[0]; return `<div class="anim fw" data-list="${list.join(",")}" data-prog="${prog}" data-k="0">${fwHTML(list, prog, 0, false)}</div>`; }
+const FW_TIMERS = new WeakMap();
+function fnDo(el, act){
+  const root = el.closest(".anim"); if (!root) return;
+  document.querySelectorAll(".fw-flychip").forEach(c => c.remove());
+  const list = root.dataset.list.split(",");
+  let prog = root.dataset.prog, k = +root.dataset.k; const k0 = k, p0 = prog;
+  const n = () => FN_PROGS[prog].steps.length;
+  const stop = () => { clearInterval(FW_TIMERS.get(root)); FW_TIMERS.delete(root); };
+  if (act !== "tick") stop();
+  if (act === "next" || act === "tick") k = Math.min(k + 1, n() - 1);
+  else if (act === "back") k = Math.max(k - 1, 0);
+  else if (act === "reset") k = 0;
+  else if (act.startsWith("prog:")) { prog = act.slice(5); k = 0; }
+  else if (act === "play") {
+    if (k >= n() - 1) k = 0;
+    FW_TIMERS.set(root, setInterval(() => {
+      if (!document.body.contains(root)) return stop();
+      if (+root.dataset.k >= n() - 1) return fnDo(root.querySelector(".anim-ctl button"), "pause");
+      fnDo(root.querySelector(".anim-ctl button"), "tick");
+    }, 2200));
+  }
+  const animate = prog === p0 && k === k0 + 1;
+  root.dataset.prog = prog; root.dataset.k = k;
+  root.innerHTML = fwHTML(list, prog, k, animate);
+  const st = FN_PROGS[prog].steps[k], prev = k > 0 ? FN_PROGS[prog].steps[k - 1] : null;
+  fwLinks(root, st, prev, animate);
+  if (animate) st.fly.forEach(f => fwFly(root, f));
+  if (FW_TIMERS.has(root)) { const pb = root.querySelector(".anim-ctl button:last-child"); pb.textContent = "❚❚ Pause"; pb.setAttribute("onclick", "fnDo(this,'pause')"); }
+}
+
+const ACTS = [
+  {id:"ESS",   title:"Arrays and functions: the essentials", short:"Essentials"},
+  {id:"PROTO", title:"Write the prototype and the call", short:"Prototypes"},
+  {id:"TRACE", title:"Trace 1-D array functions", short:"Trace 1-D"},
+  {id:"TWOD",  title:"Trace 2-D array functions", short:"Trace 2-D"},
+  {id:"A4",    title:"Bug hunt", short:"Bug hunt"},
+  {id:"CODE1", title:"Coding I: 1-D arrays and functions", short:"Coding I"},
+  {id:"CODE2", title:"Coding II: results, 2-D arrays and a full program", short:"Coding II"},
+  {id:"A6",    title:"Exit ticket", short:"Exit ticket"}
+];
+const TOPICS = ["Passing one element","Passing the whole array","Writing prototypes and calls with arrays","Passing the size","const array parameters","Passing a row or a whole 2-D array","Functions that fill a result array","Writing programs with array functions"];
+
+const BUG_CODE = [
+  '#include <iostream>','using namespace std;','','const int SIZE = 5;','void readMarks(int m[], int n);','double average(const int m[], int n);','void addBonus(const int m[], int n);','',
+  'int main()','{','    int marks[SIZE];','    readMarks(marks[], SIZE);','    addBonus(marks, SIZE);','    cout << "Average: " << average(marks) << endl;','    return 0;','}','',
+  'void readMarks(int m[], int n)','{','    cout << "Enter 5 marks: ";','    for (int i = 0; i <= n; i++)','        cin >> m[i];','}','',
+  'double average(const int m[], int n)','{','    int sum;','    for (int i = 0; i < n; i++)','        sum += m[i];','    return sum / n;','}','',
+  'void addBonus(const int m[], int n)','{','    for (int i = 0; i < n; i++)','        m[i] = m[i] + 5;','}'
+];
+const BUG_LINES = {7:"addBonus changes the array, so its parameter cannot be const: void addBonus(int m[], int n);",
+  12:"Call with the array name only, no brackets: readMarks(marks, SIZE);",
+  14:"average needs two arguments, the array and its size: average(marks, SIZE)",
+  21:"Subscripts run from 0 to n − 1, so m[5] is outside the array: for (int i = 0; i < n; i++)",
+  27:"sum is used before it has a value: int sum = 0;",
+  30:"Integer division loses the decimals: return static_cast<double>(sum) / n; (or sum / 5.0)",
+  33:"The definition must match the prototype and cannot be const, because it changes m: void addBonus(int m[], int n)"};
+const BUG_LEDE = "This program should read 5 marks with <b>readMarks()</b>, add 5 bonus marks to each with <b>addBonus()</b>, and display the average with <b>average()</b>. For input <code>70 85 60 92 75</code> it should display <code>Average: 81.4</code>. It contains <b>7 errors</b> in the prototypes, calls and definitions. Find each one: choose the line, say what is wrong, and write the corrected code.";
+
+const PRE = c => `<pre class="snip">${esc(c)}</pre>`;
+const normC = v => String(v ?? "").trim().replace(/\s+/g, " ").replace(/\s*([(),;=<>*+\-\/{}&\[\]])\s*/g, "$1");
+const QUIZ = {
+  ESS: {
+    lede: "A quick check of the Lecture 10 ideas that appear most often in labs and tests.",
+    lesson: `<div class="lesson-grid">
+      <div><b>One element</b><p><code>f(a[i])</code> sends a copy of one value. The function cannot change a[i].</p></div>
+      <div><b>Whole array</b><p><code>f(a, n)</code> sends the address of a[0]. The function changes the caller's array.</p></div>
+      <div><b>Parameter</b><p><code>int x[]</code>: no size needed, no <code>&amp;</code>. Pass the size separately.</p></div>
+      <div><b>const</b><p><code>const int x[]</code>: read only. A change is a compile error.</p></div>
+      <div><b>2-D</b><p>One row: <code>f(t[r])</code>. Whole array: <code>f(t)</code> with <code>int x[][COLS]</code>.</p></div>
+      <div><b>Results</b><p>A function cannot return an array, but it can fill one passed to it.</p></div>
+    </div>`,
+    note: "Choose the correct answer.", colQ: "Question", max: 8,
+    items: [
+      {k:"mcq", q:"e1", code:"void f(int x[]);\n...\nint a[5];", ask:"Which call is correct?", opts:["f(a[]);","f(a[5]);","f(a);","f(&a[]);"], ans:2},
+      {k:"mcq", q:"e2", code:"void f(int x[])\n{\n    x[0] = 99;\n}\n...\nint a[3] = {1, 2, 3};\nf(a);", ask:"After the call, a[0] is…", opts:["1 (unchanged)","99","0","a compile error"], ans:1},
+      {k:"mcq", q:"e3", code:"void g(int v)\n{\n    v = 99;\n}\n...\nint a[3] = {1, 2, 3};\ng(a[0]);", ask:"After the call, a[0] is…", opts:["1 (unchanged)","99","garbage","a compile error"], ans:0},
+      {k:"mcq", q:"e4", ask:"Inside void f(int x[]), what is sizeof(x) on a 64-bit build?", opts:["the size of the whole array","the number of elements","4","8: the size of an address"], ans:3},
+      {k:"mcq", q:"e5", code:"int t[3][6];\n...\nf(t);", ask:"Which parameter is correct?", opts:["int x[][]","int x[3][]","int x[][6]","int x[]"], ans:2},
+      {k:"mcq", q:"e6", ask:"const int x[] means…", opts:["the function can read but not change the array","the array is copied","the size is fixed","the array is global"], ans:0},
+      {k:"mcq", q:"e7", ask:"A function CANNOT…", opts:["receive an array","change an array","receive two arrays","return an array"], ans:3},
+      {k:"mcq", q:"e8", code:"int t[4][5];\n...\nshow(t[1]);", ask:"What should show's parameter be?", opts:["int x[][5]","int x[]","int x","int x[4][5]"], ans:1, why:"t[1] is one row: a 1-D array of 5 ints."}
+    ]
+  },
+  PROTO: {
+    lede: "Write each prototype or call exactly as you would in Visual Studio, ending with a semicolon. Spacing does not matter; names, types, <code>[]</code> and <code>const</code> do.",
+    lesson: `${PRE('void printArray(const int a[], int n);   // reads only: const\nvoid doubleAll(int a[], int n);          // changes the array: no const\n\nprintArray(scores, 10);                  // call: name only, no [ ]\nprintArray(t[2], 4);                     // one row of a 2-D array')}`,
+    note: "Use exactly the names given. Parameter names in a prototype are up to you, or can be left out.", colQ: "Write…", max: 8,
+    items: [
+      {k:"text", q:"w1", ask:"the prototype of printArray, which receives an int array (it only displays it, so protect it) and its size, and returns nothing.", ph:"void printArray(…);", check: v => /^void printArray\(const int( \w+)?\[\],int( \w+)?\);$/.test(normC(v)), expect:"void printArray(const int a[], int n);"},
+      {k:"text", q:"w2", ask:"the prototype of doubleAll, which receives an int array and its size, doubles every element, and returns nothing.", ph:"Type the prototype", check: v => /^void doubleAll\(int( \w+)?\[\],int( \w+)?\);$/.test(normC(v)), expect:"void doubleAll(int a[], int n);"},
+      {k:"text", q:"w3", ask:"the prototype of findMax, which receives a double array that it only reads and its size, and returns the largest value.", ph:"Type the prototype", check: v => /^double findMax\(const double( \w+)?\[\],int( \w+)?\);$/.test(normC(v)), expect:"double findMax(const double a[], int n);"},
+      {k:"text", q:"w4", ask:"the prototype of readMarks, which reads n marks into an int array and returns nothing.", ph:"Type the prototype", check: v => /^void readMarks\(int( \w+)?\[\],int( \w+)?\);$/.test(normC(v)), expect:"void readMarks(int m[], int n);"},
+      {k:"text", q:"w5", ask:"a statement that calls printArray with the array scores and 10.", ph:"Type the call", check: v => /^printArray\(scores,10\);$/.test(normC(v)), expect:"printArray(scores, 10);"},
+      {k:"text", q:"w6", ask:"a statement that stores the result of findMax for the array prices (7 elements) in the variable biggest.", ph:"Type the statement", check: v => /^biggest=findMax\(prices,7\);$/.test(normC(v)), expect:"biggest = findMax(prices, 7);"},
+      {k:"text", q:"w7", ask:"the prototype of rowTotal, which receives a 2-D int array with 4 columns (it only reads it) and a row number, and returns the total of that row as an int.", ph:"Type the prototype", check: v => /^int rowTotal\(const int( \w+)?\[\w*\]\[4\],int( \w+)?\);$/.test(normC(v)), expect:"int rowTotal(const int t[][4], int row);"},
+      {k:"text", q:"w8", ask:"a statement that passes row 2 of int t[5][4] to printArray, with 4 as the size.", ph:"Type the call", check: v => /^printArray\(t\[2\],4\);$/.test(normC(v)), expect:"printArray(t[2], 4);"}
+    ]
+  },
+  TRACE: {
+    lede: "Trace each program by hand. For every call, ask: did the function get a copy of one value, or the address of the caller's array?",
+    lesson: `<p><b>Watch first.</b> Step through these, then trace the programs below the same way.</p>
+    ${fnWidget(["elem", "whole", "size", "cnst"])}`,
+    note: "Type only what the program displays. Put a space between values if the program prints one.", colQ: "Program", max: 8,
+    items: [
+      {k:"vars", q:"t1", code:"void triple(int x[], int n)\n{\n    for (int i = 0; i < n; i++)\n        x[i] *= 3;\n}\n...\nint a[3] = {1, 2, 3};\ntriple(a, 3);\ncout << a[0] << \" \" << a[1] << \" \" << a[2];", vars:{"Output":"3 6 9"}, str:true},
+      {k:"vars", q:"t2", code:"void change(int v)\n{\n    v = 0;\n}\n...\nint a[3] = {7, 8, 9};\nchange(a[0]);\nchange(a[2]);\ncout << a[0] << \" \" << a[2];", vars:{"Output":"7 9"}, str:true, why:"Each call gets a copy of one element."},
+      {k:"vars", q:"t3", code:"int sum(const int x[], int n)\n{\n    int s = 0;\n    for (int i = 0; i < n; i++)\n        s += x[i];\n    return s;\n}\n...\nint a[4] = {2, 4, 6, 8};\ncout << sum(a, 4) << \" \" << sum(a, 2);", vars:{"Output":"20 6"}, str:true, why:"With n = 2 the function only adds the first two elements."},
+      {k:"vars", q:"t4", code:"void shiftLeft(int x[], int n)\n{\n    int first = x[0];\n    for (int i = 0; i < n - 1; i++)\n        x[i] = x[i + 1];\n    x[n - 1] = first;\n}\n...\nint a[4] = {1, 2, 3, 4};\nshiftLeft(a, 4);\ncout << a[0] << \" \" << a[1] << \" \" << a[2] << \" \" << a[3];", vars:{"Output":"2 3 4 1"}, str:true},
+      {k:"vars", q:"t5", code:"int countEven(const int x[], int n)\n{\n    int c = 0;\n    for (int i = 0; i < n; i++)\n        if (x[i] % 2 == 0)\n            c++;\n    return c;\n}\n...\nint a[5] = {3, 6, 8, 1, 10};\ncout << countEven(a, 5);", vars:{"Output":"3"}, str:true},
+      {k:"vars", q:"t6", code:"void reverse(int x[], int n)\n{\n    for (int i = 0; i < n / 2; i++)\n    {\n        int t = x[i];\n        x[i] = x[n - 1 - i];\n        x[n - 1 - i] = t;\n    }\n}\n...\nint a[5] = {1, 2, 3, 4, 5};\nreverse(a, 5);\nfor (int i = 0; i < 5; i++)\n    cout << a[i] << \" \";", vars:{"Output":"5 4 3 2 1"}, str:true, why:"n / 2 = 2 swaps: a[0] with a[4], a[1] with a[3]. The middle element stays."},
+      {k:"vars", q:"t7", code:"int findPos(const int x[], int n, int key)\n{\n    for (int i = 0; i < n; i++)\n        if (x[i] == key)\n            return i;\n    return -1;\n}\n...\nint a[4] = {4, 9, 2, 9};\ncout << findPos(a, 4, 9) << \" \" << findPos(a, 4, 7);", vars:{"Output":"1 -1"}, str:true, why:"return stops at the first 9 (index 1). 7 is not found, so -1 is returned."},
+      {k:"vars", q:"t8", code:"void bump(int x[], int n)\n{\n    for (int i = 0; i < n; i++)\n        x[i] += i;\n}\n...\nint a[4] = {10, 10, 10, 10};\nbump(a, 4);\nbump(a, 2);\ncout << a[0] << \" \" << a[1] << \" \" << a[2] << \" \" << a[3];", vars:{"Output":"10 12 12 13"}, str:true, why:"After bump(a, 4): 10 11 12 13. bump(a, 2) adds 0 and 1 to the first two."}
+    ]
+  },
+  TWOD: {
+    lede: "Trace the 2-D programs. One element is a copy; one row or the whole array is an address.",
+    lesson: `${fnWidget(["el2d", "row", "whole2d", "check"])}`,
+    note: "Type the exact output, or choose the best answer.", colQ: "Program", max: 8,
+    items: [
+      {k:"vars", q:"q1", code:"void show(int v)\n{\n    cout << v << \" \";\n}\n...\nint t[2][2] = {{1, 2}, {3, 4}};\nshow(t[1][0]);\nshow(t[0][1]);", vars:{"Output":"3 2"}, str:true},
+      {k:"vars", q:"q2", code:"void zeroRow(int r[], int n)\n{\n    for (int i = 0; i < n; i++)\n        r[i] = 0;\n}\n...\nint t[2][3] = {{1, 2, 3}, {4, 5, 6}};\nzeroRow(t[0], 3);\ncout << t[0][2] << \" \" << t[1][2];", vars:{"Output":"0 6"}, str:true},
+      {k:"vars", q:"q3", code:"int total(const int x[][3], int rows)\n{\n    int s = 0;\n    for (int r = 0; r < rows; r++)\n        for (int c = 0; c < 3; c++)\n            s += x[r][c];\n    return s;\n}\n...\nint t[2][3] = {{1, 2, 3}, {4, 5, 6}};\ncout << total(t, 2) << \" \" << total(t, 1);", vars:{"Output":"21 6"}, str:true},
+      {k:"vars", q:"q4", code:"void colSum(const int x[][3], int rows, int out[])\n{\n    for (int c = 0; c < 3; c++)\n    {\n        out[c] = 0;\n        for (int r = 0; r < rows; r++)\n            out[c] += x[r][c];\n    }\n}\n...\nint t[2][3] = {{1, 2, 3}, {4, 5, 6}};\nint s[3];\ncolSum(t, 2, s);\ncout << s[0] << \" \" << s[1] << \" \" << s[2];", vars:{"Output":"5 7 9"}, str:true, why:"The function writes its results into main()'s array s."},
+      {k:"vars", q:"q5", code:"int maxRow(const int x[][3], int rows)\n{\n    int best = 0, bestSum = -1;\n    for (int r = 0; r < rows; r++)\n    {\n        int s = 0;\n        for (int c = 0; c < 3; c++)\n            s += x[r][c];\n        if (s > bestSum)\n        {\n            bestSum = s;\n            best = r;\n        }\n    }\n    return best;\n}\n...\nint t[3][3] = {{1, 1, 1}, {9, 1, 1}, {2, 2, 9}};\ncout << maxRow(t, 3);", vars:{"Output":"2"}, str:true, why:"Row totals are 3, 11 and 13; the largest is row 2."},
+      {k:"mcq", q:"q6", code:"void f(int x[][4]);", ask:"How does C++ find x[1][2]?", opts:["Skip 2 rows, then 1: element 9","Element 3","Skip 1 row of 4 elements, then 2 more: element 6","It cannot: the row count is missing"], ans:2},
+      {k:"vars", q:"q7", code:"void addRow(int x[][2], int from, int to)\n{\n    for (int c = 0; c < 2; c++)\n        x[to][c] += x[from][c];\n}\n...\nint t[2][2] = {{1, 2}, {3, 4}};\naddRow(t, 0, 1);\ncout << t[1][0] << \" \" << t[1][1];", vars:{"Output":"4 6"}, str:true},
+      {k:"mcq", q:"q8", code:"void f(const int x[][4], int rows);\n...\nint t[3][4];", ask:"Which call is correct?", opts:["f(t[][4], 3);","f(t, 3);","f(t[3][4], 3);","f(&t[], 3);"], ans:1}
+    ]
+  }
+};
+
+/* ---- Flowcharts are not part of Lab 10 (kept so the shared engine code still works) ---- */
+
+/* ---- Flowcharts: main() and the function, one board per type ---- */
+const FC_BOARDS = [
+  {id:"F1", type:"Type 1", title:"void printHeader()", spec:{fn:true, calls:1, io:3, dec:0},
+   text:"<b>printHeader()</b> displays two lines: <b>BITP 1113</b> and <b>Programming Technique</b>. <b>main()</b> calls printHeader(), then displays <b>Done</b>.",
+   hint:"Draw main() on the left: Start → Function call printHeader() → display Done → End. Draw the function on the right: printHeader() → display the two lines → Return."},
+  {id:"F2", type:"Type 2", title:"int readAge()", spec:{fn:true, calls:1, io:3, dec:0},
+   text:"<b>readAge()</b> asks for an age, reads it and returns it. <b>main()</b> calls <code>age = readAge()</code> and displays age.",
+   hint:"main(): Start → Function call age = readAge() → display age → End. Function: readAge() → display prompt → read age → Return age."},
+  {id:"F3", type:"Type 3", title:"int max(int num1, int num2)", spec:{fn:true, calls:1, io:2, dec:1},
+   text:"<b>max(num1, num2)</b> returns the larger number. <b>main()</b> reads a and b, calls <code>big = max(a, b)</code> and displays big.",
+   hint:"The decision goes in the function: num1 > num2? Yes → result = num1, No → result = num2, then Return result."},
+  {id:"F4", type:"Type 4", title:"void printStars(int n)", spec:{fn:true, calls:1, io:2, dec:1, loop:true},
+   text:"<b>printStars(n)</b> displays n stars on one line using a loop. <b>main()</b> reads n and calls printStars(n).",
+   hint:"The loop goes in the function: i = 1, i <= n? Yes → display *, i = i + 1, arrow back up to the diamond. No → Return."}
+];
+
+/* ---- Coding exercises: code + test runs, checked automatically ---- */
+const count = (c, re) => (c.match(re) || []).length;
+const FMT2 = c => /#\s*include\s*<iomanip>/.test(c) && /\bfixed\b/.test(c) && /setprecision\s*\(\s*2\s*\)/.test(c);
+const mainAt = c => { const m = c.search(/\bint\s+main\s*\(/); return m < 0 ? Infinity : m; };
+/* prototype before main(): "type name(...);" */
+const protoBefore = (type, name) => c => { const re = new RegExp(`\\b${type}\\s+${name}\\s*\\([^)]*\\)\\s*;`); const m = c.search(re); return m >= 0 && m < mainAt(c); };
+/* definition after main(): "type name(...) {" */
+const defAfter = (type, name) => c => { const re = new RegExp(`\\b${type}\\s+${name}\\s*\\([^)]*\\)\\s*\\{`, "g"); let m, ok = false; while ((m = re.exec(c))) if (m.index > mainAt(c)) ok = true; return ok; };
+const PD = (type, name) => [[`Has the prototype ${type} ${name}(…); before main()`, protoBefore(type, name)], [`Defines ${name}() after main()`, defAfter(type, name)]];
+/* ---- array-function checks ---- */
+const protoText = (name, c) => { const m = c.match(new RegExp(`\\b${name}\\s*\\(([^)]*)\\)\\s*;`)); return m && m.index < mainAt(c) ? m[1] : null; };
+const param = (name, i) => c => { const p = protoText(name, c); return p == null ? null : (p.split(",")[i] || ""); };
+const isArrParam = (name, i) => c => /\[/.test(param(name, i)(c) || "");
+const isConstArr = (name, i) => c => { const p = param(name, i)(c) || ""; return /\bconst\b/.test(p) && /\[/.test(p); };
+const notConst = (name, i) => c => { const p = param(name, i)(c); return p != null && /\[/.test(p) && !/\bconst\b/.test(p); };
+const callNameOnly = name => c => { const body = c.slice(mainAt(c)); const m = body.match(new RegExp(`\\b${name}\\s*\\(([^;]*)\\)\\s*;`)); return !!m && !/\w+\s*\[\s*\]/.test(m[1]); };
+const CODESETS = {
+  CODE1: {
+    lede: "Write five programs that pass <b>1-D arrays to functions</b>. Prototypes go before main() and definitions after main(). Pass the array by <b>name only</b>, pass the size as a parameter, and use <b>const</b> for arrays the function only reads.",
+    problems: [
+      {id:"K1", title:"Read and display", uses:"one function fills, one only reads",
+       text:"Write <code>void readArray(int a[], int n)</code> that reads n integers into the array, and <code>void printArray(const int a[], int n)</code> that displays them on one line. <b>main()</b> declares an array of 5 integers and calls both functions.",
+       format:["Array: <n1> <n2> <n3> <n4> <n5>"],
+       runs:[{in:"4 8 15 16 23", show:"Array: 4 8 15 16 23", has:[/Array\s*:\s*4\s+8\s+15\s+16\s+23\b/i]},
+             {in:"-1 0 1 2 3", show:"Array: -1 0 1 2 3", has:[/Array\s*:\s*-1\s+0\s+1\s+2\s+3\b/i]}],
+       checks:[...PD("void", "readArray"), ...PD("void", "printArray"), ["printArray's array parameter is const", isConstArr("printArray", 0)], ["readArray's array parameter is not const", notConst("readArray", 0)], ["Calls readArray with the array name only (no [ ])", callNameOnly("readArray")]]},
+      {id:"K2", title:"Sum and average", uses:"a function that uses another function",
+       text:"Write <code>int sumArray(const int a[], int n)</code> and <code>double averageArray(const int a[], int n)</code>. averageArray must call sumArray. <b>main()</b> reads 6 marks and displays the total and the average with 2 decimal places.",
+       format:["Total: <total>","Average: <value with 2 decimals>"],
+       runs:[{in:"50 60 70 80 90 100", show:"Total: 450 and Average: 75.00", has:[/Total\s*:\s*450\b/i, /Average\s*:\s*75\.00\b/i]},
+             {in:"40 40 40 40 40 41", show:"Total: 241 and Average: 40.17", has:[/Total\s*:\s*241\b/i, /Average\s*:\s*40\.17\b/i]}],
+       checks:[...PD("int", "sumArray"), ...PD("double", "averageArray"), ["Both array parameters are const", c => isConstArr("sumArray", 0)(c) && isConstArr("averageArray", 0)(c)], ["averageArray calls sumArray", c => { const i = c.search(/\bdouble\s+averageArray\s*\([^)]*\)\s*\{/g); const defs = [...c.matchAll(/\bdouble\s+averageArray\s*\([^)]*\)\s*\{/g)].filter(m => m.index > mainAt(c)); if (!defs.length) return false; const body = c.slice(defs[0].index, defs[0].index + 600); return /\bsumArray\s*\(/.test(body.slice(body.indexOf("{"))); }], ["Shows 2 decimal places (iomanip, fixed, setprecision(2))", FMT2]]},
+      {id:"K3", title:"Position of the largest", uses:"returning a subscript",
+       text:"Write <code>int findMaxIndex(const int a[], int n)</code> that returns the <b>index</b> of the largest element (the first one if it appears twice). <b>main()</b> reads 7 integers and displays the largest value and its index. Do not use the library max().",
+       format:["Largest: <value> at index <i>"],
+       runs:[{in:"3 9 2 9 1 0 5", show:"Largest: 9 at index 1", has:[/Largest\s*:\s*9\s+at index\s+1\b/i]},
+             {in:"-5 -2 -9 -1 -7 -3 -4", show:"Largest: -1 at index 3", has:[/Largest\s*:\s*-1\s+at index\s+3\b/i]}],
+       checks:[...PD("int", "findMaxIndex"), ["The array parameter is const", isConstArr("findMaxIndex", 0)], ["Does not use the library max()", c => !/(^|[^\w.])max\s*\(/.test(c)]]},
+      {id:"K4", title:"Add a bonus to everyone", uses:"a function that changes the caller's array",
+       text:"Write <code>void addBonus(int a[], int n, int bonus)</code> that adds the bonus to every element. <b>main()</b> reads 5 marks and the bonus, calls addBonus(), then displays the marks.",
+       format:["After bonus: <m1> <m2> <m3> <m4> <m5>"],
+       runs:[{in:"70 85 60 92 75 5", show:"After bonus: 75 90 65 97 80", has:[/After bonus\s*:\s*75\s+90\s+65\s+97\s+80\b/i]},
+             {in:"0 0 0 0 0 10", show:"After bonus: 10 10 10 10 10", has:[/After bonus\s*:\s*10\s+10\s+10\s+10\s+10\b/i]}],
+       checks:[...PD("void", "addBonus"), ["The array parameter is not const (the function changes it)", notConst("addBonus", 0)], ["Calls addBonus with the array name only", callNameOnly("addBonus")]]},
+      {id:"K5", title:"Reverse in place", uses:"swapping inside one array",
+       text:"Write <code>void reverseArray(int a[], int n)</code> that reverses the array <b>in place</b> by swapping elements; do not use a second array. <b>main()</b> reads 6 integers and displays them before and after the call.",
+       format:["Before: <n1> … <n6>","After: <n6> … <n1>"],
+       runs:[{in:"1 2 3 4 5 6", show:"After: 6 5 4 3 2 1", has:[/After\s*:\s*6\s+5\s+4\s+3\s+2\s+1\b/i]},
+             {in:"9 8 7 6 5 4", show:"After: 4 5 6 7 8 9", has:[/After\s*:\s*4\s+5\s+6\s+7\s+8\s+9\b/i]}],
+       checks:[...PD("void", "reverseArray"), ["reverseArray has exactly one array parameter", c => { const p = protoText("reverseArray", c); return p != null && (p.match(/\[/g) || []).length === 1; }], ["The array parameter is not const", notConst("reverseArray", 0)]]}
+    ]
+  },
+  CODE2: {
+    lede: "Write five programs where functions <b>give back results</b> through arrays, work on <b>2-D arrays</b>, and finally combine everything in a full program.",
+    problems: [
+      {id:"M1", title:"Count the passes", uses:"a default argument with an array",
+       text:"Write <code>int countPass(const int a[], int n, int passMark = 50)</code> (the default goes in the prototype only). <b>main()</b> reads 8 marks and displays the number of passes with <code>countPass(marks, 8)</code> and with <code>countPass(marks, 8, 70)</code>.",
+       format:["Pass (50): <count>","Pass (70): <count>"],
+       runs:[{in:"45 70 50 30 90 65 72 49", show:"Pass (50): 5 and Pass (70): 3", has:[/Pass\s*\(50\)\s*:\s*5\b/i, /Pass\s*\(70\)\s*:\s*3\b/i]},
+             {in:"100 100 0 0 50 49 70 69", show:"Pass (50): 5 and Pass (70): 3", has:[/Pass\s*\(50\)\s*:\s*5\b/i, /Pass\s*\(70\)\s*:\s*3\b/i]}],
+       checks:[...PD("int", "countPass"), ["The prototype gives passMark the default 50", c => /=\s*50\b/.test(protoText("countPass", c) || "")], ["The definition header does not repeat the default", c => [...c.matchAll(/\bint\s+countPass\s*\(([^)]*)\)\s*\{/g)].some(m => m.index > mainAt(c) && !/=/.test(m[1]))], ["The array parameter is const", isConstArr("countPass", 0)]]},
+      {id:"M2", title:"Copy the passes", uses:"filling a second array and returning a count",
+       text:"Write <code>int copyPass(const int src[], int n, int dst[])</code> that copies every mark of 50 or more from src into dst (in order) and returns how many it copied. <b>main()</b> reads 8 marks and displays the copied marks and the count.",
+       format:["Passed: <marks>","Count: <count>"],
+       runs:[{in:"45 70 50 30 90 65 72 49", show:"Passed: 70 50 90 65 72 and Count: 5", has:[/Passed\s*:\s*70\s+50\s+90\s+65\s+72\b/i, /Count\s*:\s*5\b/i]},
+             {in:"10 20 30 40 49 1 2 3", show:"Passed: (nothing) and Count: 0", has:[/Count\s*:\s*0\b/i], not:[/Passed\s*:\s*\d/i]}],
+       checks:[...PD("int", "copyPass"), ["src is const and dst is not", c => isConstArr("copyPass", 0)(c) && notConst("copyPass", 2)(c)]]},
+      {id:"M3", title:"Row totals", uses:"a 2-D array in, a 1-D array of results out",
+       text:"Write <code>void rowTotals(const int t[][COLS], int rows, int total[])</code> that stores the total of each row in total. <b>main()</b> reads a 3 × 4 array (row by row) and displays each row's total. Use named constants ROWS = 3 and COLS = 4.",
+       format:["Row 1: <total>","Row 2: <total>","Row 3: <total>"],
+       runs:[{in:"1 2 3 4 5 6 7 8 9 10 11 12", show:"Row totals 10, 26 and 42", has:[/Row 1\s*:\s*10\b/i, /Row 2\s*:\s*26\b/i, /Row 3\s*:\s*42\b/i]},
+             {in:"0 0 0 1 2 2 2 2 -1 1 -1 1", show:"Row totals 1, 8 and 0", has:[/Row 1\s*:\s*1\b/i, /Row 2\s*:\s*8\b/i, /Row 3\s*:\s*0\b/i]}],
+       checks:[...PD("void", "rowTotals"), ["The 2-D parameter gives the column size: t[][COLS]", c => /\[\s*\]\s*\[\s*\w+\s*\]/.test(param("rowTotals", 0)(c) || "")], ["The 2-D array is const; total is not", c => isConstArr("rowTotals", 0)(c) && notConst("rowTotals", 2)(c)]]},
+      {id:"M4", title:"The best test", uses:"a function called once per column",
+       text:"Four students each sat three tests: <code>int marks[4][3]</code>. Write <code>double colAverage(const int t[][TESTS], int rows, int col)</code> that returns the average of one column. <b>main()</b> reads the marks, displays each test's average with 2 decimal places, and the number of the test with the highest average.",
+       format:["Test 1 average: <value>","Test 2 average: <value>","Test 3 average: <value>","Best test: <number>"],
+       runs:[{in:"60 70 80 55 65 72 90 81 70 100 92 88", show:"76.25, 77.00, 77.50 and Best test: 3", has:[/Test 1 average\s*:\s*76\.25\b/i, /Test 2 average\s*:\s*77\.00\b/i, /Test 3 average\s*:\s*77\.50\b/i, /Best test\s*:\s*3\b/i]},
+             {in:"90 50 50 80 60 50 70 70 50 60 80 50", show:"75.00, 65.00, 50.00 and Best test: 1", has:[/Test 1 average\s*:\s*75\.00\b/i, /Test 3 average\s*:\s*50\.00\b/i, /Best test\s*:\s*1\b/i]}],
+       checks:[...PD("double", "colAverage"), ["The 2-D parameter is const and gives the column size", c => { const p = param("colAverage", 0)(c) || ""; return /\bconst\b/.test(p) && /\[\s*\]\s*\[\s*\w+\s*\]/.test(p); }], ["Shows 2 decimal places (iomanip, fixed, setprecision(2))", FMT2]]},
+      {id:"M5", title:"Quiz marker", uses:"a full program: 1-D, 2-D and a result array",
+       text:"The answer key is <code>char key[5] = {'A', 'C', 'B', 'D', 'A'};</code>. Read the 5 answers of each of 3 students into <code>char answer[3][5]</code>. Write <code>void checkAnswer(const char key[], const char answer[][NUM_QUES], int numStud, int checked[])</code> that stores each student's mark in checked. <b>main()</b> displays every mark and the best student (the first one if there is a tie).",
+       format:["Student 1: <mark>/5","Student 2: <mark>/5","Student 3: <mark>/5","Best student: <number>"],
+       runs:[{in:"A C B D A A C C D B B C B D A", show:"5/5, 3/5, 4/5 and Best student: 1", has:[/Student 1\s*:\s*5\s*\/\s*5/i, /Student 2\s*:\s*3\s*\/\s*5/i, /Student 3\s*:\s*4\s*\/\s*5/i, /Best student\s*:\s*1\b/i]},
+             {in:"A A A A A C C C C C A C B D B", show:"2/5, 1/5, 4/5 and Best student: 3", has:[/Student 1\s*:\s*2\s*\/\s*5/i, /Student 2\s*:\s*1\s*\/\s*5/i, /Student 3\s*:\s*4\s*\/\s*5/i, /Best student\s*:\s*3\b/i]}],
+       checks:[...PD("void", "checkAnswer"), ["key and answer are const; checked is not", c => isConstArr("checkAnswer", 0)(c) && isConstArr("checkAnswer", 1)(c) && notConst("checkAnswer", 3)(c)], ["The 2-D parameter gives the column size", c => /\[\s*\]\s*\[\s*\w+\s*\]/.test(param("checkAnswer", 1)(c) || "")], ["Calls checkAnswer with array names only", callNameOnly("checkAnswer")]]}
+    ]
+  }
+};
+
+/* ================= Lab engine additions ================= */
+function boardsOf(id){
+  if (id === "A5") return ["A5"];
+  if (id === "PS") return PROBLEMS.map(p => p.id);
+  if (id === "FCS") return FC_BOARDS.map(f => f.id);
+  return [];
+}
+
+/* ---- "Write the condition": the student's condition is run against many test values ---- */
+function condCompile(expr, vars){
+  let e = String(expr ?? "").trim();
+  if (!e) return {err: "No condition entered"};
+  e = e.replace(/^if\s*/, "");
+  if (/[;{}]/.test(e)) return {err: "Type only the condition, without ; or { }"};
+  if (/"/.test(e)) return {err: "A char needs single quotes, e.g. 'A'. Double quotes make a string"};
+  if (/=>|=</.test(e)) return {err: "Use >= or <=, not => or =<"};
+  if (/(^|[^=!<>])=(?!=)/.test(e)) return {err: "A single = assigns a value; use == to compare"};
+  const re = /\s*(\d+\.\d+|\d+|'(?:\\.|[^'\\])'|&&|\|\||==|!=|<=|>=|[<>!()%+\-*\/]|[A-Za-z_]\w*)\s*/y;
+  const out = []; let pos = 0;
+  while (pos < e.length){
+    re.lastIndex = pos; const m = re.exec(e);
+    if (!m || re.lastIndex === pos) return {err: `Unexpected symbol: ${e.slice(pos, pos + 8)}`};
+    pos = re.lastIndex; let t = m[1];
+    if (/^[A-Za-z_]/.test(t)){
+      if (t === "true" || t === "false") {}
+      else if (t === "and") t = "&&"; else if (t === "or") t = "||"; else if (t === "not") t = "!";
+      else if (Object.prototype.hasOwnProperty.call(vars, t)) t = "v." + t;
+      else return {err: `Unknown name "${t}". Use the variable name given in the question`};
+    }
+    out.push(t);
+  }
+  try { return {f: new Function("v", '"use strict"; return (' + out.join(" ") + ");")}; }
+  catch (err){ return {err: "The condition is not complete (check the brackets and operators)"}; }
+}
+function condResult(it, v){
+  const c = condCompile(v, it.vars);
+  if (c.err) return {ok: false, msg: c.err};
+  for (const t of it.tests){
+    let r;
+    try { r = !!c.f(t); } catch (e){ return {ok: false, msg: "The condition could not be evaluated"}; }
+    if (r !== !!it.ref(t)) return {ok: false, msg: `It gives the wrong result when ${Object.entries(t).map(([k, x]) => `${k} = ${typeof x === "string" ? `'${x}'` : x}`).join(", ")}`};
+  }
+  return {ok: true, msg: ""};
+}
+
+/* ---- Flowcharts for functions: main() + the function on one board ---- */
+function fcFunctionChecks(bd, spec){
+  const n = bd.nodes, L = bd.links;
+  const terms = n.filter(x => x.type === "term"), calls = n.filter(x => x.type === "call").length, ios = n.filter(x => x.type === "io").length, decs = n.filter(x => x.type === "dec");
+  const linked = n.length > 0 && n.every(x => L.some(l => l.from === x.id || l.to === x.id));
+  const labelled = n.length > 0 && n.every(x => x.text.trim() && (x.type === "term" || x.text.trim() !== SHAPES[x.type].text));
+  const YES = /^(yes|y|true|t)$/i, NO = /^(no|n|false|f)$/i;
+  const decOK = decs.every(d => { const out = L.filter(l => l.from === d.id); return out.some(l => YES.test((l.label || "").trim())) && out.some(l => NO.test((l.label || "").trim())); });
+  const adj = {}; L.forEach(l => (adj[l.from] = adj[l.from] || []).push(l.to));
+  const st = {}, dfs = u => { st[u] = 1; for (const v of adj[u] || []){ if (st[v] === 1 || (!st[v] && dfs(v))) return true; } st[u] = 2; return false; };
+  const hasLoop = n.some(x => !st[x.id] && dfs(x.id));
+  const list = [
+    {t: "main() has Start and End terminators", ok: terms.some(x => /start/i.test(x.text)) && terms.some(x => /^\s*end\b/i.test(x.text))},
+    {t: "The function starts with its name, e.g. printHeader(), and ends with Return", ok: terms.some(x => /\w\s*\(/.test(x.text)) && terms.some(x => /^\s*return\b/i.test(x.text))},
+    {t: `Uses the Function call symbol for the call (at least ${spec.calls})`, ok: calls >= spec.calls},
+    {t: `Has input/output symbols (at least ${spec.io} parallelograms)`, ok: ios >= spec.io}
+  ];
+  if (spec.dec) list.push({t: `Has at least ${spec.dec} decision diamond${spec.dec > 1 ? "s" : ""}, each with a Yes and a No arrow`, ok: decs.length >= spec.dec && decOK});
+  if (spec.loop) list.push({t: "Has a loop: an arrow goes back up so the steps repeat", ok: hasLoop});
+  list.push({t: "Every shape is connected by an arrow", ok: linked}, {t: "Every input/output, process, call and decision shape has your own text", ok: labelled});
+  return list;
+}
+/* ---- Flowcharts for each kind of loop ---- */
+function fcSelectionChecks(bd, spec){
+  const n = bd.nodes, L = bd.links;
+  const terms = n.filter(x => x.type === "term").length, ios = n.filter(x => x.type === "io").length, decs = n.filter(x => x.type === "dec");
+  const linked = n.length > 0 && n.every(x => L.some(l => l.from === x.id || l.to === x.id));
+  const labelled = n.length > 0 && n.every(x => x.text.trim() && (x.type === "term" || x.text.trim() !== SHAPES[x.type].text));
+  const YES = /^(yes|y|true|t)$/i, NO = /^(no|n|false|f)$/i;
+  const decOK = decs.length > 0 && decs.every(d => { const out = L.filter(l => l.from === d.id);
+    return out.some(l => YES.test((l.label || "").trim())) && out.some(l => NO.test((l.label || "").trim())); });
+  const adj = {}; L.forEach(l => (adj[l.from] = adj[l.from] || []).push(l.to));
+  const st = {}, dfs = u => { st[u] = 1; for (const v of adj[u] || []){ if (st[v] === 1 || (!st[v] && dfs(v))) return true; } st[u] = 2; return false; };
+  const hasLoop = n.some(x => !st[x.id] && dfs(x.id));
+  const list = [
+    {t: "Has a Start and an End terminator", ok: terms >= 2},
+    {t: `Has input and output symbols (at least ${spec.io} parallelograms)`, ok: ios >= spec.io},
+    {t: `Has at least ${spec.dec} decision diamond${spec.dec > 1 ? "s" : ""}`, ok: decs.length >= spec.dec},
+    {t: "Every decision has a Yes arrow and a No arrow (select an arrow, then type its label)", ok: decOK},
+    {t: "Every shape is connected by an arrow", ok: linked},
+    {t: "Every input/output, process and decision shape has your own text", ok: labelled}
+  ];
+  if (spec.loop) list.splice(4, 0, {t: "Has a loop: an arrow goes back up so the steps repeat", ok: hasLoop});
+  return list;
+}
+function renderFCS(){
+  const done = locked("FCS"), cur = S.fbTab || "F1", F = FC_BOARDS.find(x => x.id === cur);
+  const tabs = FC_BOARDS.map(x => `<button class="ps-tab ${boardReady(x.id)?"ok":""}" type="button" role="tab" data-fb="${x.id}" aria-selected="${x.id===cur}">${x.id}${boardReady(x.id)?" ✓":""}<small>${esc(x.type)}</small>${discuss("FCS", x.id)}</button>`).join("");
+  return `<section class="sheet">${header("FCS", 0, "For each function type, draw <b>two flowcharts</b> on the board: <b>main()</b> (Start … End) and the <b>function</b>. Draw each call with the <b>Function call</b> symbol (a box with double side lines). The function's flowchart starts with a terminal holding its name, e.g. <b>printHeader()</b>, and ends with a terminal <b>Return</b>. Label decision arrows <b>Yes</b> and <b>No</b>. You can draw here, or draw on paper and upload a photo.")}
+  <div class="ps-tabs" role="tablist" aria-label="Flowcharts">${tabs}</div>
+  <div class="note info"><b>${F.id}: ${esc(F.title)}.</b> ${F.text}</div>
+  <div class="note">${esc(F.hint)} Do not draw variable declarations. Do not draw the prototype: it does not run.</div>
+  ${flowchartPane(cur, done)}
+  ${submitZone("FCS", done ? " · marked by your lecturer" : "")}</section>`;
+}
+
+/* ---- Coding sets: code + several test runs, checked automatically ---- */
+const stripStrings = c => c.replace(/"(?:\\.|[^"\\\n])*"/g, '""');
+const CODE_BASE = [
+  ["Has int main() and return 0;", c => /\bint\s+main\s*\(/.test(c) && /return\s+0\s*;/.test(c)],
+  ["Reads with cin and displays with cout", c => /\bcin\s*>>/.test(c) && /\bcout\s*<</.test(c)]
+];
+const findCP = (A, pid) => CODESETS[A].problems.find(p => p.id === pid);
+function codeSetChecks(A, pid){
+  const P = findCP(A, pid), a = act(A).answers;
+  const c = stripStrings(stripComments(a[pid + "code"] || ""));
+  const base = P.noInput ? [CODE_BASE[0], ["Displays with cout", c => /\bcout\s*<</.test(c)]] : CODE_BASE;
+  const list = [...base, ...P.checks].map(([t, f]) => ({t, ok: !!c.trim() && !!f(c)}));
+  P.runs.forEach((r, i) => {
+    const o = String(a[`${pid}r${i+1}`] || "");
+    list.push({t: `Run ${i+1} (input ${r.in}) shows ${r.show}`, ok: !!o.trim() && r.has.every(x => x.test(o)) && !(r.not || []).some(x => x.test(o))});
+  });
+  return list;
+}
+function codeProblemDone(A, pid){
+  const P = findCP(A, pid), a = act(A).answers;
+  return !!String(a[pid + "code"] || "").trim() && P.runs.every((_, i) => String(a[`${pid}r${i+1}`] || "").trim());
+}
+function codeSetMax(A){ return CODESETS[A].problems.reduce((n, P) => n + CODE_BASE.length + P.checks.length + P.runs.length, 0); }
+function gradeCodeSet(A){ return CODESETS[A].problems.reduce((n, P) => n + codeSetChecks(A, P.id).filter(x => x.ok).length, 0); }
+function codeSetReadable(A){
+  const a = act(A).answers, out = {};
+  CODESETS[A].problems.forEach(P => {
+    const ck = codeSetChecks(A, P.id);
+    out[`${P.id} ${P.title}: checks`] = `${ck.filter(c => c.ok).length}/${ck.length}; not met: ${ck.filter(c => !c.ok).map(c => c.t).join("; ") || "none"}`;
+    out[`${P.id} code`] = a[P.id + "code"] || "";
+    P.runs.forEach((r, i) => out[`${P.id} run ${i+1} (${r.in})`] = a[`${P.id}r${i+1}`] || "");
+  });
+  return out;
+}
+function renderCodeSet(A){
+  const set = CODESETS[A], done = locked(A), a = act(A);
+  const cur = (S.codeTab || {})[A] || set.problems[0].id, P = findCP(A, cur);
+  const tabs = set.problems.map(p => `<button class="ps-tab ${codeProblemDone(A, p.id)?"ok":""}" type="button" role="tab" data-cp="${p.id}" aria-selected="${p.id===cur}">${p.id}${codeProblemDone(A, p.id)?" ✓":""}<small>${esc(p.title)}</small>${discuss(A, p.id)}</button>`).join("");
+  const ta = (q, rows, ph, cls) => `<textarea id="${A}-${q}" data-q="${q}" rows="${rows}" class="${cls}" placeholder="${esc(ph)}" ${dis(A)}>${esc(a.answers[q] || "")}</textarea>`;
+  const runs = P.runs.map((r, i) => `<div class="runbox"><div class="kbd">Run ${i+1} · input: <span class="mono">${esc(r.in)}</span></div>${ta(`${cur}r${i+1}`, 3, "Paste the console output of this run", "code")}</div>`).join("");
+  const ck = codeSetChecks(A, cur);
+  return `<section class="sheet">${header(A, 0, set.lede)}
+  <div class="ps-tabs" role="tablist" aria-label="Programs">${tabs}</div>
+  <div class="note info"><b>${P.id}: ${esc(P.title)}</b> <span class="chip info">${esc(P.uses)}</span><div style="margin-top:6px">${P.text}</div></div>
+  <div class="field"><span class="hint">Required output (your prompts can be any text)</span><pre class="run">${esc(P.format.join("\n"))}</pre></div>
+  <div class="field"><label for="${A}-${cur}code">C++ code</label>${ta(cur + "code", 16, "#include <iostream>\nusing namespace std;\n\nint main()\n{\n    \n    return 0;\n}", "code codebox")}</div>
+  <div><h3 style="margin-bottom:6px">Test runs</h3><p class="hint" style="margin-bottom:8px">Run your program once for each input below and paste the whole console output of that run.</p><div class="runs">${runs}</div></div>
+  <div><h3 style="margin-bottom:6px">Automatic checks</h3><ul class="checklist" id="codeCheck">${ck.map(c => `<li class="${c.ok?"ok":""}">${esc(c.t)}</li>`).join("")}</ul>
+  <p class="hint" style="margin-top:6px">These checks look for the required statements and test your outputs. Your lecturer still reads the code.</p></div>
+  ${submitZone(A, done ? " · code logic checked by your lecturer" : "")}</section>`;
+}
+
+/* ---- Problem solving: 3 problems, each IPO + pseudocode + flowchart ---- */
+const PROBLEMS = [
+  {id:"P1", title:"BMI calculator", cin:"cin >> with two numbers on one line",
+   text:"Write a program that asks the user to enter their <b>weight</b> in kg and <b>height</b> in metres on one line. It calculates the Body Mass Index using <code>BMI = weight ÷ (height × height)</code> and displays the BMI with 1 decimal place.",
+   run:"Enter weight (kg) and height (m): 68 1.70\nYour BMI is 23.5"},
+  {id:"P2", title:"Test average", cin:"cin >> followed by getline (needs cin.ignore)",
+   text:"Write a program that reads a student's <b>matric number</b> (no spaces), then the student's <b>full name</b> (with spaces), then <b>three test marks</b> entered on one line. It calculates the average of the three marks and displays the name, matric number and average with 2 decimal places.",
+   run:"Matric number: B032410123\nFull name: Nur Aisyah binti Ali\nThree marks: 78 85 90\nNur Aisyah binti Ali (B032410123)\nAverage: 84.33"},
+  {id:"P3", title:"Cinema ticket", cin:"getline, then a char and an int typed together",
+   text:"A cinema charges a fixed <b>RM15.00</b> per ticket (use a constant). Write a program that reads the <b>movie title</b> (may contain spaces), the <b>seat</b> as a row letter followed by a seat number typed together (e.g. <code>C12</code>), and the <b>number of tickets</b>. It calculates the total price and displays the movie, seat and total in RM with 2 decimal places.",
+   run:"Movie title: Ola Bola 2\nSeat (row and number): C12\nNumber of tickets: 3\nMovie: Ola Bola 2  Seat: C12\nTotal: RM 45.00"}
+];
+const PS_FIELDS = [["in","Input"],["proc","Process"],["out","Output"],["pseudo","Pseudocode"],["code","C++ code"],["run","Program output"]];
+/* ---- Automatic code checks (static checks on the code + the pasted output of a real run) ---- */
+const stripComments = c => String(c || "").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
+const FMT = n => c => /#\s*include\s*<iomanip>/.test(c) && /\bfixed\b/.test(c) && new RegExp("setprecision\\s*\\(\\s*" + n + "\\s*\\)").test(c);
+const COMMON_CHECKS = [
+  ["Includes <iostream>", c => /#\s*include\s*<iostream>/.test(c)],
+  ["Uses namespace std (or std::)", c => /using\s+namespace\s+std\s*;/.test(c) || /std::/.test(c)],
+  ["Has int main()", c => /\bint\s+main\s*\(\s*(void)?\s*\)/.test(c)],
+  ["Reads input with cin", c => /\bcin\s*>>/.test(c) || /getline\s*\(\s*cin/.test(c)],
+  ["Displays output with cout", c => /\bcout\s*<</.test(c)],
+  ["Ends main with return 0;", c => /return\s+0\s*;/.test(c)]
+];
+const CODE_CHECKS = {
+  P1: [["Reads both numbers in one cin statement", c => /\bcin\s*>>\s*\w+\s*>>\s*\w+/.test(c)],
+       ["Shows 1 decimal place (iomanip, fixed, setprecision(1))", FMT(1)]],
+  P2: [["Reads the full name with getline", c => /getline\s*\(\s*cin\s*,\s*\w+\s*\)/.test(c)],
+       ["Uses cin.ignore() before getline", c => /cin\s*\.\s*ignore\s*\(/.test(c)],
+       ["Divides the total of the marks by 3", c => /\/\s*3(\.0*)?\b/.test(c)],
+       ["Shows 2 decimal places (iomanip, fixed, setprecision(2))", FMT(2)]],
+  P3: [["Reads the movie title with getline", c => /getline\s*\(\s*cin\s*,\s*\w+\s*\)/.test(c)],
+       ["Uses a constant for the ticket price", c => /\bconst\s+(double|float)\s+\w+\s*=\s*15/.test(c) || /#\s*define\s+\w+\s+15/.test(c)],
+       ["Uses a char variable for the row letter", c => /\bchar\s+\w+/.test(c)],
+       ["Shows 2 decimal places (iomanip, fixed, setprecision(2))", FMT(2)]]
+};
+const OUTPUT_CHECKS = {P1: ["23.5"], P2: ["84.33", "Nur Aisyah binti Ali"], P3: ["45.00", "C12"]};
+function codeChecks(p){
+  const a = act("PS").answers, c = stripComments(a[p + "code"]), out = String(a[p + "run"] || "").replace(/\s+/g, " ");
+  const list = [...COMMON_CHECKS, ...CODE_CHECKS[p]].map(([t, f]) => ({t, ok: !!c.trim() && f(c)}));
+  list.push({t: `Output from the sample run shows ${OUTPUT_CHECKS[p].map(x => '"' + x + '"').join(" and ")}`, ok: OUTPUT_CHECKS[p].every(x => out.includes(x)), out: true});
+  return list;
+}
+const CODE_MAX = ["P1","P2","P3"].reduce((n, p) => n + COMMON_CHECKS.length + CODE_CHECKS[p].length + 1, 0);
+function gradePS(){ return ["P1","P2","P3"].reduce((n, p) => n + codeChecks(p).filter(x => x.ok).length, 0); }
+const qOpts = (A, it) => typeof it.opts === "string" ? QUIZ[A].optSets[it.opts] : it.opts;
+const stripQ = v => String(v ?? "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, " ");
+const normCode = v => String(v ?? "").trim().replace(/\s+/g, " ");
+function quizItemOk(A, it){
+  const a = act(A).answers;
+  if (it.k === "mcq") return a[it.q] === String(it.ans);
+  if (it.k === "text"){ const v = normCode(a[it.q]); return it.re ? it.re.test(v) : it.check(v); }
+  if (it.k === "cond") return condResult(it, a[it.q]).ok;
+  return Object.entries(it.vars).every(([v, exp]) => it.str ? stripQ(a[`${it.q}${v}`]) === exp : numEq(a[`${it.q}${v}`], exp));
+}
+function quizExpect(A, it){
+  if (it.k === "mcq") return qOpts(A, it)[it.ans];
+  if (it.k === "text" || it.k === "cond") return it.expect;
+  return Object.entries(it.vars).map(([v, e]) => `${it.lbl?.[v] || v} = ${e}`).join(", ");
+}
+function quizKeys(A){ return QUIZ[A].items.flatMap(it => it.k === "vars" ? Object.keys(it.vars).map(v => `${it.q}${v}`) : [it.q]); }
+function gradeQuiz(A){ return QUIZ[A].items.filter(it => quizItemOk(A, it)).length; }
+function renderQuiz(A){
+  const Q = QUIZ[A], done = locked(A), a = act(A);
+  const rows = Q.items.map((it, i) => {
+    const codeBlock = it.code ? `<pre class="snip">${esc(it.code)}</pre>` : "";
+    const inBlock = it.input ? `<div class="kbd">Input: <span class="mono">${esc(it.input)}</span></div>` : "";
+    const ask = it.ask ? `<div class="ask">${esc(it.ask)}</div>` : "";
+    let ctl;
+    if (it.k === "mcq") ctl = sel(A, it.q, qOpts(A, it).map((o, j) => [String(j), o]), "Choose…").replace("<select ", '<select class="code" ');
+    else if (it.k === "text") ctl = txt(A, it.q, it.ph || "", "code");
+    else if (it.k === "cond") ctl = `<div class="cond"><span class="mono">if (</span>${txt(A, it.q, "condition", "code")}<span class="mono">)</span></div>`;
+    else ctl = `<div class="vars">${Object.keys(it.vars).map(v => `<label class="row" style="gap:6px;flex-wrap:nowrap"><span class="mono" style="white-space:nowrap">${esc(it.lbl?.[v] || v)} =</span>${txt(A, `${it.q}${v}`, "", "code")}</label>`).join("")}</div>`;
+    const ok = done && quizItemOk(A, it);
+    const why = it.k === "cond" && !ok ? condResult(it, a.answers[it.q]).msg + ". " + (it.why || "") : (it.why || "");
+    const fb = done ? `<span class="fb ${ok?"ok":"bad"}">${ok?"Correct":(it.k === "cond" ? "Example: " : "Answer: ")+esc(quizExpect(A, it))}</span>${why?`<div class="hint">${esc(why)}</div>`:""}` : "";
+    return `<tr class="${done?(ok?"right":"wrong"):""}"><td class="num">${i+1}</td><td>${discuss(A, it.q)}${codeBlock}${inBlock}${ask}</td><td style="min-width:220px">${ctl}</td>${done?`<td style="min-width:160px">${fb}</td>`:""}</tr>`;
+  }).join("");
+  return `<section class="sheet">${header(A, 0, Q.lede)}
+  ${Q.lesson ? `<div class="lesson">${Q.lesson}</div>` : ""}
+  <div class="note info">${Q.note}</div>
+  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>${Q.colQ}</th><th>Your answer</th>${done?"<th>Feedback</th>":""}</tr></thead><tbody>${rows}</tbody></table></div>
+  ${submitZone(A)}</section>`;
+}
+function quizReadable(A){
+  const a = act(A).answers, out = {};
+  QUIZ[A].items.forEach((it, i) => {
+    const label = `${i+1}. ${(it.code || it.ask || "").replace(/\n/g, " ")}`.slice(0, 120);
+    let v;
+    if (it.k === "mcq") v = a[it.q] != null && a[it.q] !== "" ? qOpts(A, it)[+a[it.q]] : "";
+    else if (it.k === "text" || it.k === "cond") v = a[it.q] || "";
+    else v = Object.keys(it.vars).map(x => `${it.lbl?.[x] || x}=${a[`${it.q}${x}`] ?? ""}`).join(", ");
+    out[label] = `${v}${quizItemOk(A, it) ? " ✓" : " ✗"}`;
+  });
+  return out;
+}
+
+/* ---------------- State ---------------- */
+let S = null; // {name, matric, group, startedAt, cur, acts:{A1:{answers, log, openedAt, submittedAt, score, max, edits}}, fc:{nodes,links}, upload, queue:[]}
+const key = m => `${CONFIG.LAB_ID}:${m.toUpperCase()}`;
+function save(){ if (S) store.set(key(S.matric), S); }
+function migrate(st){
+  st.boards = st.boards || {}; st.uploads = st.uploads || {}; st.fcTabs = st.fcTabs || {};
+  if (st.fc){ st.boards.A5 = st.fc; delete st.fc; }
+  if (st.upload !== undefined){ if (st.upload) st.uploads.A5 = st.upload; delete st.upload; }
+  return st;
+}
+let FCB = "A5";            // flowchart board currently on screen
+let CUR = null;            // activity currently on screen
+const board = k => (S.boards[k] = S.boards[k] || {nodes:[], links:[]});
+const B = () => board(FCB);
+const rerender = () => goto(CUR);
+function act(id){ return S.acts[id] || (S.acts[id] = {answers:{}, log:[], edits:{}, openedAt:null}); }
+function unlockedIndex(){ let i = 0; while (i < ACTS.length && act(ACTS[i].id).submittedAt) i++; return i; }
+
+/* ---------------- Sync ---------------- */
+function setChip(){
+  if (CONFIG.LECTURER_MODE){ const c = $("#syncChip"); c.className = "chip info"; c.textContent = "Lecturer mode: nothing is recorded"; return; }
+  const c = $("#syncChip");
+  if (!S){ c.className = "chip"; c.textContent = "Not started"; return; }
+  if (!CONFIG.SCRIPT_URL){ c.className = "chip warn"; c.textContent = "Preview mode: answers stay in this browser"; return; }
+  if (S.queue.length){ c.className = "chip warn"; c.textContent = `${S.queue.length} submission${S.queue.length>1?"s":""} waiting to send`; }
+  else { c.className = "chip ok"; c.textContent = "All answers recorded"; }
+}
+function send(event, extra = {}){
+  if (CONFIG.LECTURER_MODE) return;
+  const p = {eventId: uid(), lab: CONFIG.LAB_ID, labShort: CONFIG.SHORT, labTitle: CONFIG.TITLE,
+             actList: ACTS.map(a => ({id: a.id, title: a.short, max: actMax(a.id)})), event, name: S.name, matric: S.matric, group: S.group,
+             clientTime: new Date().toISOString(), device: navigator.userAgent.slice(0, 120), ...extra};
+  if (!CONFIG.SCRIPT_URL){ setChip(); return; }
+  S.queue.push(p); save(); flush();
+}
+let flushing = false;
+async function flush(){
+  setChip();
+  if (!CONFIG.SCRIPT_URL || flushing || !S.queue.length) return;
+  flushing = true;
+  try{
+    while (S.queue.length){
+      const p = S.queue[0];
+      const r = await fetch(CONFIG.SCRIPT_URL, {method:"POST", body: JSON.stringify(p)});
+      const j = await r.json().catch(() => ({ok:false}));
+      if (!j.ok) throw new Error(j.error || "Server did not confirm");
+      S.queue.shift(); save(); setChip();
+    }
+  }catch(e){ setTimeout(() => { flushing = false; flush(); }, 8000); setChip(); return; }
+  flushing = false; setChip();
+}
+window.addEventListener("online", () => S && flush());
+
+/* ---------------- Gate ---------------- */
+function initGate(){
+  if (CONFIG.LECTURER_MODE){
+    S = migrate(store.get(key("LECTURER")) || {name: "Lecturer", matric: "LECTURER", group: "Class", startedAt: new Date().toISOString(), acts: {}, queue: []});
+    save(); openWorkbook(); return;
+  }
+  $("#matricHint").textContent = CONFIG.MATRIC_HINT;
+  const g = $("#inGroup");
+  if (CONFIG.GROUPS.length){
+    g.innerHTML = `<option value="">Select your section</option>` + CONFIG.GROUPS.map(x => `<option>${esc(x)}</option>`).join("");
+  } else {
+    const t = document.createElement("input"); t.type = "text"; t.id = "inGroup"; t.placeholder = "e.g. S1G2"; g.replaceWith(t);
+  }
+  const last = store.get(`${CONFIG.LAB_ID}:last`);
+  if (last){
+    const prev = store.get(key(last));
+    if (prev){ $("#inName").value = prev.name; $("#inMatric").value = prev.matric; $("#inGroup").value = prev.group;
+      const n = $("#resumeNote"); n.hidden = false; n.textContent = `Welcome back. Your progress on this device is saved; press Start to continue from Activity ${Math.min(unlockedIndexFor(prev)+1, ACTS.length)}.`; }
+  }
+  bindProgressFile();
+  $("#gateForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = $("#inName").value.trim().replace(/\s+/g, " ");
+    const matric = $("#inMatric").value.trim().toUpperCase();
+    const group = $("#inGroup").value.trim();
+    let ok = true;
+    const show = (id, msg) => { const el = $(id); el.hidden = !msg; el.textContent = msg || ""; if (msg) ok = false; };
+    show("#errName", name.length < 3 ? "Enter your full name." : (/^[A-Za-z@'.\-\/ ]+$/.test(name) ? "" : "Use letters only in your name."));
+    show("#errMatric", !matric ? "Enter your matric number." : (new RegExp(CONFIG.MATRIC_PATTERN).test(matric) ? "" : `This does not look like a matric number. ${CONFIG.MATRIC_HINT}.`));
+    show("#errGroup", group ? "" : "Choose your section / group.");
+    if (!ok){ ($("#gate .err:not([hidden])").previousElementSibling || $("#inName")).focus?.(); return; }
+    const existing = store.get(key(matric));
+    if (existing){ S = migrate(existing); S.name = name; S.group = group; }
+    else { S = migrate({name, matric, group, startedAt: new Date().toISOString(), acts:{}, queue:[]}); }
+    store.set(`${CONFIG.LAB_ID}:last`, matric);
+    save();
+    if (!existing) send("session_start");
+    else flush();
+    openWorkbook();
+  });
+}
+
+/* ---------------- Move to another computer: progress file ---------------- */
+const PROGRESS_FORMAT = "BITP1113-progress";
+function saveProgressFile(){
+  if (!S) return;
+  save();
+  const data = {format: PROGRESS_FORMAT, version: 1, lab: CONFIG.LAB_ID, title: CONFIG.TITLE, savedAt: new Date().toISOString(), state: S};
+  const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${S.matric}_${CONFIG.FILE_TAG}_progress.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const m = $("#saveProgMsg");
+  if (m){ m.hidden = false; m.textContent = `Saved ${a.download}. Copy it to the other computer (pendrive, email, Google Drive or Teams), open this page there and choose "Load progress file".`; setTimeout(() => m.hidden = true, 12000); }
+}
+function loadProgressFile(file){
+  const msg = $("#loadMsg");
+  const fail = t => { msg.hidden = false; msg.textContent = t; };
+  msg.hidden = true;
+  if (!file) return;
+  const r = new FileReader();
+  r.onerror = () => fail("The file could not be read. Try again.");
+  r.onload = () => {
+    let d;
+    try { d = JSON.parse(r.result); } catch (e){ return fail("This is not a progress file. Choose the .json file saved from this page."); }
+    if (!d || d.format !== PROGRESS_FORMAT || !d.state || !d.state.matric) return fail("This is not a progress file. Choose the .json file saved from this page.");
+    if (d.lab !== CONFIG.LAB_ID) return fail(`This progress file is for "${d.title || d.lab}", not this page. Open the matching page and load it there.`);
+    const here = store.get(key(d.state.matric));
+    if (here && unlockedIndexFor(here) > unlockedIndexFor(d.state) &&
+        !confirm(`This computer already has more activities submitted for ${d.state.matric} than the file. Replace them with the file?`)) return;
+    S = migrate(d.state);
+    store.set(`${CONFIG.LAB_ID}:last`, S.matric);
+    save(); flush(); openWorkbook();
+  };
+  r.readAsText(file);
+}
+function bindProgressFile(){
+  $("#saveProg")?.addEventListener("click", saveProgressFile);
+  $("#loadProgBtn")?.addEventListener("click", () => $("#loadProg").click());
+  $("#loadProg")?.addEventListener("change", e => { loadProgressFile(e.target.files[0]); e.target.value = ""; });
+}
+function unlockedIndexFor(st){ let i = 0; while (i < ACTS.length && st.acts?.[ACTS[i].id]?.submittedAt) i++; return i; }
+
+function openWorkbook(){
+  $("#saveProg").hidden = !!CONFIG.LECTURER_MODE;
+  $("#gate").hidden = true; $("#work").hidden = false; $("#panels").hidden = false;
+  $("#whoName").innerHTML = `<b>${esc(S.name)}</b> · <span class="mono">${esc(S.matric)}</span> · ${esc(S.group)}`;
+  setChip();
+  const i = unlockedIndex();
+  goto(i >= ACTS.length ? "done" : ACTS[i].id);
+}
+
+/* ---------------- Stepper & navigation ---------------- */
+function renderSteps(curId){
+  const ui = unlockedIndex();
+  $("#steps").innerHTML = ACTS.map((a, i) => {
+    const done = !!act(a.id).submittedAt, locked = !(CONFIG.FREE_NAVIGATION || CONFIG.LECTURER_MODE) && i > ui;
+    const cls = done ? "done" : locked ? "locked" : "";
+    const status = done ? (CONFIG.LECTURER_MODE ? "Answers shown" : "Submitted") : locked ? "Locked" : "Open";
+    return `<li class="step ${cls} ${a.id===curId?"current":""}"><button type="button" data-go="${a.id}" ${locked?'disabled aria-disabled="true"':""} aria-label="Activity ${i+1}, ${esc(a.title)}, ${status}">
+      <span class="n">${String(i+1).padStart(2,"0")} · ${status}</span><span class="t">${esc(a.short)}</span></button></li>`;
+  }).join("");
+  $$("#steps [data-go]").forEach(b => b.addEventListener("click", () => goto(b.dataset.go)));
+}
+function goto(id){
+  CUR = id;
+  if (id === "A5") FCB = "A5";
+  if (id === "PS") FCB = S.psTab || "P1";
+  if (id === "FCS") FCB = S.fbTab || "F1";
+  renderSteps(id);
+  const P = $("#panels");
+  if (id === "done"){ P.innerHTML = renderDone(); bindDone(); window.scrollTo({top:0}); return; }
+  const a = act(id);
+  if (!a.openedAt){ a.openedAt = new Date().toISOString(); save(); }
+  P.innerHTML = RENDER[id] ? RENDER[id]() : CODESETS[id] ? renderCodeSet(id) : renderQuiz(id);
+  bindActivity(id);
+  window.scrollTo({top:0});
+}
+
+/* ---------------- Rendering helpers ---------------- */
+const locked = id => !!act(id).submittedAt;
+const dis = id => locked(id) ? "disabled" : "";
+function val(id, q){ return act(id).answers[q] ?? ""; }
+function sel(id, q, opts, placeholder){
+  const v = val(id, q);
+  return `<select data-q="${q}" id="${id}-${q}" ${dis(id)}><option value="">${placeholder}</option>${opts.map(([k, t]) => `<option value="${esc(k)}" ${v===k?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
+}
+function txt(id, q, ph = "", cls = "code", type = "text"){
+  return `<input type="${type}" data-q="${q}" id="${id}-${q}" class="${cls}" value="${esc(val(id, q))}" placeholder="${esc(ph)}" ${dis(id)} autocomplete="off" spellcheck="false">`;
+}
+const discuss = (A, q) => (CONFIG.DISCUSS?.[A] || []).includes(q) ? `<span class="chip discuss">Discuss in class</span>` : "";
+function header(id, n, lede){
+  const a = ACTS.find(x => x.id === id);
+  return `<div><div class="eyebrow">Activity ${ACTS.indexOf(a) + 1} of ${ACTS.length}</div><h2>${esc(a.title)}</h2></div><p class="lede">${lede}</p>`;
+}
+function submitZone(id, extraNote = ""){
+  const a = act(id);
+  if (CONFIG.LECTURER_MODE){
+    const nextIdx = ACTS.findIndex(x => x.id === id) + 1;
+    const next = nextIdx < ACTS.length ? `<button class="btn ghost" type="button" data-go="${ACTS[nextIdx].id}">Go to Activity ${nextIdx+1}</button>` : "";
+    if (a.submittedAt) return `<div class="submit-zone"><div class="row">${a.max ? `<span class="score">${a.score} / ${a.max}</span>` : ""}<span class="count">Answers shown. Reset to clear this activity and try again.</span></div><div class="row"><button class="btn ghost" type="button" id="${id}-reset">Reset this activity</button>${next}</div></div>`;
+    return `<div class="submit-zone"><span class="count" id="${id}-count"></span><div class="row"><button class="btn" type="button" id="${id}-reveal">Show answers</button>${next}</div></div>`;
+  }
+  if (a.submittedAt){
+    const sc = a.max ? `<span class="score">${a.score} / ${a.max}</span>` : `<span class="score">Submitted</span>`;
+    const nextIdx = ACTS.findIndex(x => x.id === id) + 1;
+    const next = nextIdx < ACTS.length ? `<button class="btn" type="button" data-go="${ACTS[nextIdx].id}">Go to Activity ${nextIdx+1}</button>` : `<button class="btn" type="button" data-go="done">See my results</button>`;
+    return `<div class="submit-zone"><div class="row">${sc}<span class="count">Submitted ${new Date(a.submittedAt).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})}${extraNote}</span></div>${next}</div>`;
+  }
+  return `<div class="submit-zone"><span class="count" id="${id}-count"></span><div class="row" id="${id}-actions"><button class="btn" type="button" id="${id}-submit">Submit Activity</button></div></div>`;
+}
+
+/* ---------------- Activity renderers ---------------- */
+const RENDER = {
+FCS(){ return renderFCS(); },
+DI(){ return renderQuiz("DI"); },
+CIN(){ return renderQuiz("CIN"); },
+CONST(){ return renderQuiz("CONST"); },
+IOM(){ return renderQuiz("IOM"); },
+A1(){
+  const a = act("A1"), done = locked("A1");
+  const rows = ID_ITEMS.map(([name, ans], i) => {
+    const q = `q${i+1}`, v = a.answers[q];
+    const cls = done ? (v === ans ? "right" : "wrong") : "";
+    const fb = done ? (v === ans ? `<span class="fb ok">Correct</span>` : `<span class="fb bad">${esc(REASONS[ans])}</span>`) : "";
+    return `<tr class="${cls}"><td class="num">${i+1}</td><td>${discuss("A1", q)}<code>${esc(name)}</code></td><td>${sel("A1", q, Object.entries(REASONS), "Choose…")}</td><td>${fb}</td></tr>`;
+  }).join("");
+  return `<section class="sheet">${header("A1", 1, "Rules: an identifier starts with a letter or underscore, contains only letters, digits and underscores, cannot be a keyword, and is case-sensitive. Pick the best description for each name.")}
+  <div class="recap">
+    <div><b>Program structure</b>Preprocessor directives, <code>using namespace std;</code>, global declarations, then <code>int main()</code>. Execution starts in <code>main()</code>.</div>
+    <div><b>Tokens</b>Keywords, identifiers, punctuators, operators and string literals.</div>
+    <div><b>Comments</b><code>//</code> for one line, <code>/* … */</code> for many. The compiler ignores them.</div>
+  </div>
+  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Identifier</th><th>Your answer</th><th>${done?"Feedback":""}</th></tr></thead><tbody>${rows}</tbody></table></div>
+  ${submitZone("A1")}</section>`;
+},
+A2(){
+  const a = act("A2"), done = locked("A2");
+  const rows = DT_ITEMS.map(([what, accept], i) => {
+    const t = `t${i+1}`, d = `d${i+1}`;
+    const r = done ? gradeA2Row(i) : null;
+    const cls = done ? (r.type && r.decl ? "right" : "wrong") : "";
+    const fb = done ? `<span class="fb ${r.type?"ok":"bad"}">${r.type?"Type correct":"Expected "+esc(accept[0])}</span><br><span class="fb ${r.decl?"ok":"bad"}">${r.decl?"Declaration valid":"Check the declaration syntax"}</span>` : "";
+    return `<tr class="${cls}"><td class="num">${i+1}</td><td>${discuss("A2", "q" + (i+1))}${esc(what)}</td><td style="min-width:150px">${sel("A2", t, DT_OPTIONS.map(x => [x, x]), "Type…")}</td><td style="min-width:220px">${txt("A2", d, "type name = value;")}</td>${done?`<td>${fb}</td>`:""}</tr>`;
+  }).join("");
+  return `<section class="sheet">${header("A2", 2, "For each item, choose the most suitable data type and write one declaration statement using that type. Remember the semicolon.")}
+  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Data to store</th><th>Data type</th><th>Declaration</th>${done?"<th>Feedback</th>":""}</tr></thead><tbody>${rows}</tbody></table></div>
+  ${submitZone("A2")}</section>`;
+},
+A3(){
+  const a = act("A3"), done = locked("A3");
+  const rows = PR_ITEMS.map(([stmt, ans], i) => {
+    const n = i + 1;
+    let inputs, ok;
+    if (typeof ans === "object"){
+      inputs = Object.keys(ans).map(v => `<label class="row" style="gap:6px;flex-wrap:nowrap"><span class="mono">${v} =</span>${txt("A3", `q${n}${v}`, "", "code")}</label>`).join("");
+      ok = done && Object.keys(ans).every(v => numEq(a.answers[`q${n}${v}`], ans[v]));
+    } else { inputs = txt("A3", `q${n}`, "", "code"); ok = done && numEq(a.answers[`q${n}`], ans); }
+    const expect = typeof ans === "object" ? Object.entries(ans).map(([k, v]) => `${k} = ${v}`).join(", ") : ans;
+    return `<tr class="${done?(ok?"right":"wrong"):""}"><td class="num">${n}</td><td>${discuss("A3", "q" + n)}<code>${esc(stmt)}</code></td><td><div class="row" style="flex-wrap:nowrap;gap:8px">${inputs}</div></td>${done?`<td><span class="fb ${ok?"ok":"bad"}">${ok?"Correct":"Answer: "+esc(expect)}</span></td>`:""}</tr>`;
+  }).join("");
+  return `<section class="sheet">${header("A3", 3, "Assume <code>int a = 7, b = 2, c = 5;</code> at the start of <b>every</b> row. Work it out on paper first. For rows 7 to 9, give the value of each variable after the statement runs.")}
+  <div class="note info">Integer ÷ integer gives an integer (<code>13 / 5</code> is <code>2</code>). <code>%</code> gives the remainder. Precedence: <code>()</code>, then unary <code>++ --</code>, then <code>* / %</code>, then <code>+ -</code>, then assignment.</div>
+  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Statement</th><th>Your prediction</th>${done?"<th>Feedback</th>":""}</tr></thead><tbody>${rows}</tbody></table></div>
+  ${submitZone("A3")}</section>`;
+},
+A4(){
+  const a = act("A4"), done = locked("A4");
+  const listing = BUG_CODE.map((l, i) => `<div><span class="ln">${i+1}</span>${esc(l)}</div>`).join("");
+  const found = done ? gradeA4().lines : new Set();
+  const lineOpts = BUG_CODE.map((_, i) => [String(i+1), `Line ${i+1}`]);
+  const rows = Array.from({length: 7}, (_, i) => {
+    const n = i + 1, ln = a.answers[`l${n}`];
+    const ok = done && ln && BUG_LINES[ln] && firstOccurrence(ln, n);
+    return `<tr class="${done?(ok?"right":"wrong"):""}"><td class="num">${n}</td><td style="min-width:120px">${sel("A4", `l${n}`, lineOpts, "Line…")}</td><td style="min-width:200px">${txt("A4", `w${n}`, "What is wrong", "")}</td><td style="min-width:220px">${txt("A4", `f${n}`, "Corrected code")}</td>${done?`<td><span class="fb ${ok?"ok":"bad"}">${ok?esc(BUG_LINES[ln]):"Not an error line, or repeated"}</span></td>`:""}</tr>`;
+  }).join("");
+  const missed = done ? Object.keys(BUG_LINES).filter(l => !found.has(l)) : [];
+  return `<section class="sheet">${header("A4", 4, BUG_LEDE)}
+  <div class="listing" role="region" aria-label="Program with errors">${listing}</div>
+  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Line</th><th>What is wrong</th><th>Corrected code</th>${done?"<th>Feedback</th>":""}</tr></thead><tbody>${rows}</tbody></table></div>
+  ${done && missed.length ? `<div class="note">Errors you missed: ${missed.map(l => `line ${l} (${esc(BUG_LINES[l])})`).join("; ")}.</div>` : ""}
+  ${submitZone("A4", done ? " · your explanations will be checked by your lecturer" : "")}</section>`;
+},
+A5(){
+  const done = locked("A5");
+  return `<section class="sheet">${header("A5", 0, "Draw the flowchart for this program, using the correct symbols. You can draw it here, or draw it on paper and upload a clear photo. You may do both.")}
+  <div class="note info"><b>Problem.</b> A program asks the user to enter the <b>quantity</b> and <b>price</b> of an item. It calculates <code>total = quantity × price</code>, adds 6% SST (<code>total = total + total × 0.06</code>), and displays the total in RM with 2 decimal places.</div>
+  ${FC_RULE}
+  ${flowchartPane("A5", done)}
+  ${submitZone("A5", done ? " · marked by your lecturer" : "")}</section>`;
+},
+PS(){
+  const done = locked("PS"), a = act("PS"), cur = S.psTab || "P1", P = PROBLEMS.find(x => x.id === cur);
+  const tabs = PROBLEMS.map((x, i) => `<button class="ps-tab ${problemDone(x.id)?"ok":""}" type="button" role="tab" data-ps="${x.id}" aria-selected="${x.id===cur}">Problem ${i+1}${problemDone(x.id)?" ✓":""}<small>${esc(x.title)}</small>${discuss("PS", x.id)}</button>`).join("");
+  const ta = (f, rows, ph, cls = "") => `<textarea id="PS-${cur}${f}" data-q="${cur}${f}" rows="${rows}" class="${cls}" placeholder="${esc(ph)}" ${dis("PS")}>${esc(a.answers[cur + f] || "")}</textarea>`;
+  return `<section class="sheet">${header("PS", 0, "Solve three problems in three steps. <b>Step 1:</b> analyse the problem into Input, Process and Output. <b>Step 2:</b> design the solution as pseudocode and as a flowchart. <b>Step 3:</b> write the C++ program, run it, and paste the code and output. Complete all three problems, then submit once.")}
+  <div class="ps-tabs" role="tablist" aria-label="Problems">${tabs}</div>
+  <div class="note info"><b>Problem ${PROBLEMS.indexOf(P)+1}: ${esc(P.title)}.</b> ${P.text}<div class="hint" style="margin-top:6px">Input style: ${esc(P.cin)}</div></div>
+  <div class="field"><span class="hint">Sample run (user input after the colon)</span><pre class="run">${esc(P.run)}</pre></div>
+  <div><div class="stepnum">STEP 1 · ANALYSIS</div><h3>Identify input, process and output</h3></div>
+  <div class="ipo">
+    <div class="field"><label for="PS-${cur}in">Input</label>${ta("in", 4, "Data the user enters")}</div>
+    <div class="field"><label for="PS-${cur}proc">Process</label>${ta("proc", 4, "Calculations or steps")}</div>
+    <div class="field"><label for="PS-${cur}out">Output</label>${ta("out", 4, "What is displayed")}</div>
+  </div>
+  <div><div class="stepnum">STEP 2 · DESIGN</div><h3>Write the pseudocode</h3></div>
+  <div class="field">${ta("pseudo", 9, "START\n  ...\nEND", "code")}<span class="hint">Use START and END, and words such as READ / GET, CALCULATE / SET and DISPLAY / PRINT.</span></div>
+  <div><h3>Draw the flowchart</h3></div>
+  ${FC_RULE}
+  ${flowchartPane(cur, done)}
+  <div><div class="stepnum">STEP 3 · CODE</div><h3>Write and run the C++ program</h3></div>
+  <p class="lede" style="font-size:15px">Write the complete program in Visual Studio, run it with the <b>sample input</b> above, then paste your code and the console output here.</p>
+  <div class="field"><label for="PS-${cur}code">C++ code</label>${ta("code", 16, "#include <iostream>\nusing namespace std;\n\nint main()\n{\n    \n    return 0;\n}", "code codebox")}</div>
+  <div class="field"><label for="PS-${cur}run">Program output (copy from the console window)</label>${ta("run", 6, "Paste the output of your program here", "code")}</div>
+  <div><h3 style="margin-bottom:6px">Automatic code checks</h3><ul class="checklist" id="codeCheck">${codeChecks(cur).map(c => `<li class="${c.ok?"ok":""}">${esc(c.t)}</li>`).join("")}</ul>
+  <p class="hint" style="margin-top:6px">These checks look for the required parts and test your output. Your lecturer still reads the code for correct logic.</p></div>
+  ${submitZone("PS", done ? " · code checks auto-marked; analysis, design and code logic marked by your lecturer" : "")}</section>`;
+},
+A6(){
+  const a = act("A6"), done = locked("A6");
+  const rows = TOPICS.map((t, i) => {
+    const q = `c${i+1}`, v = a.answers[q];
+    const opts = [1,2,3,4,5].map(n => `<label><input type="radio" name="A6-${q}" data-q="${q}" value="${n}" ${String(v)===String(n)?"checked":""} ${dis("A6")}>${n}</label>`).join("");
+    return `<tr><td>${esc(t)}</td><td><div class="rating" role="radiogroup" aria-label="${esc(t)}">${opts}</div></td></tr>`;
+  }).join("");
+  return `<section class="sheet">${header("A6", 6, "Rate how confident you feel about each topic, from 1 (lost) to 5 (I can teach it). Then tell your lecturer what is still unclear.")}
+  <div class="tbl-wrap"><table><thead><tr><th>Topic</th><th>Confidence</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="field"><label for="A6-unsure">What is one thing you are still unsure about?</label><textarea id="A6-unsure" data-q="unsure" rows="3" ${dis("A6")} placeholder="e.g. why an array parameter has no &amp;">${esc(val("A6","unsure"))}</textarea></div>
+  <div class="field"><label for="A6-learned">What is one thing you learned today?</label><textarea id="A6-learned" data-q="learned" rows="2" ${dis("A6")}>${esc(val("A6","learned"))}</textarea></div>
+  ${submitZone("A6")}</section>`;
+}
+};
+
+const FC_RULE = `<div class="note">Flowchart rule: do <b>not</b> draw variable declarations such as <code>int quantity;</code>. Show only what the algorithm does: input, calculations and output. A constant or starting value may appear in a process box when the calculation uses it, e.g. <code>TICKET_PRICE = 15.00</code>.</div>`;
+function flowchartPane(k, done){
+  const tab = S.fcTabs[k] || "draw", up = S.uploads[k];
+  return `<div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="${tab==="draw"}" data-tab="draw">Draw here</button>
+    <button class="tab" role="tab" aria-selected="${tab==="upload"}" data-tab="upload">Upload a photo${up?" ✓":""}</button>
+  </div>
+  <div id="paneDraw" ${tab==="draw"?"":"hidden"}>
+    ${done ? "" : `<div class="tools" role="toolbar" aria-label="Flowchart tools" style="margin-bottom:10px">
+      <button class="tool" type="button" data-add="term"><svg viewBox="0 0 22 16"><rect x="1" y="3" width="20" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Start / End</button>
+      <button class="tool" type="button" data-add="io"><svg viewBox="0 0 22 16"><polygon points="5,3 21,3 17,13 1,13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Input / Output</button>
+      <button class="tool" type="button" data-add="proc"><svg viewBox="0 0 22 16"><rect x="1" y="3" width="20" height="10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Process</button>
+      <button class="tool" type="button" data-add="call"><svg viewBox="0 0 22 16"><rect x="1" y="3" width="20" height="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 3V13M18 3V13" stroke="currentColor" stroke-width="1.4"/></svg>Function call</button>
+      <button class="tool" type="button" data-add="dec"><svg viewBox="0 0 22 16"><polygon points="11,1 21,8 11,15 1,8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Decision</button>
+      <button class="tool" type="button" id="toolConnect" aria-pressed="false"><svg viewBox="0 0 22 16"><path d="M2 8h15M13 4l5 4-5 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Connect arrow</button>
+      <button class="tool" type="button" id="toolDelete" disabled>Delete selected</button>
+      <button class="tool" type="button" id="toolClear">Clear all</button>
+    </div>
+    <div class="label-edit" style="margin-bottom:10px"><label for="fcLabel" class="hint">Text in selected shape</label><input id="fcLabel" type="text" placeholder="Select a shape or arrow, then type here" disabled></div>
+    <div id="clearConfirm" class="confirm" hidden>Remove every shape and arrow? <button class="btn small danger" type="button" id="clearYes">Clear all</button><button class="btn small ghost" type="button" id="clearNo">Keep</button></div>
+    <p class="hint" id="fcHint" style="margin-bottom:8px">Add shapes, drag to arrange, then use <b>Connect arrow</b>: tap the first shape, then the next.</p>`}
+    <div class="canvas-wrap"><svg id="fc" viewBox="0 0 720 900" role="img" aria-label="Your flowchart"></svg></div>
+  </div>
+  <div id="paneUp" ${tab==="upload"?"":"hidden"}>
+    <div class="drop" id="drop">
+      ${up ? `<img class="preview-img" src="${up}" alt="Your uploaded flowchart">` : `<p>Take a clear, well-lit photo of your flowchart on paper.</p>`}
+      ${done ? "" : `<div class="row"><label class="btn ghost small" for="upFile" style="cursor:pointer">${up?"Replace photo":"Choose photo"}</label>${up?`<button class="btn small ghost" type="button" id="upRemove">Remove</button>`:""}</div>
+      <input type="file" id="upFile" accept="image/*" hidden><p class="hint">JPG or PNG. Large photos are resized automatically.</p>`}
+    </div>
+  </div>
+  ${done ? "" : `<div><h3 style="margin-bottom:6px">Flowchart checklist</h3><ul class="checklist" id="fcCheck"></ul></div>`}`;
+}
+function boardReady(k){ const n = board(k).nodes.length > 0, u = !!S.uploads[k]; return (n || u) && (u || fcChecks(k).every(x => x.ok)); }
+function problemDone(p){ const a = act("PS").answers; return PS_FIELDS.every(([f]) => String(a[p + f] || "").trim()) && boardReady(p); }
+
+/* ---------------- Grading ---------------- */
+function numEq(a, b){ if (a == null || String(a).trim() === "") return false; const x = parseFloat(String(a).trim()), y = parseFloat(b); return !isNaN(x) && Math.abs(x - y) < 1e-9 && /^-?\d+(\.\d+)?$/.test(String(a).trim()); }
+function gradeA1(){ const a = act("A1"); return ID_ITEMS.reduce((s, [, ans], i) => s + (a.answers[`q${i+1}`] === ans ? 1 : 0), 0); }
+function gradeA2Row(i){
+  const a = act("A2"), t = a.answers[`t${i+1}`] || "", d = (a.answers[`d${i+1}`] || "").trim();
+  const type = DT_ITEMS[i][1].includes(t);
+  const re = /^(const\s+)?(int|double|float|char|bool|short|long)\s+([A-Za-z_]\w*)(\s*=\s*[^;]+)?\s*;$/;
+  const m = d.match(re);
+  const declType = m ? ((m[1] ? "const " : "") + m[2]) : null;
+  const decl = !!m && declType === t && !["int","float","double","char","bool","const","return"].includes(m[3]) && !(m[1] && !m[4]);
+  return {type, decl};
+}
+function gradeA2(){ let s = 0; DT_ITEMS.forEach((_, i) => { const r = gradeA2Row(i); s += (r.type?1:0) + (r.decl?1:0); }); return s; }
+function gradeA3(){ const a = act("A3"); return PR_ITEMS.reduce((s, [, ans], i) => {
+  const n = i + 1; const ok = typeof ans === "object" ? Object.keys(ans).every(v => numEq(a.answers[`q${n}${v}`], ans[v])) : numEq(a.answers[`q${n}`], ans);
+  return s + (ok ? 1 : 0); }, 0); }
+function firstOccurrence(ln, row){ const a = act("A4"); for (let k = 1; k < row; k++) if (a.answers[`l${k}`] === ln) return false; return true; }
+function gradeA4(){ const a = act("A4"), lines = new Set(); for (let k = 1; k <= 7; k++){ const ln = a.answers[`l${k}`]; if (ln && BUG_LINES[ln]) lines.add(ln); } return {score: lines.size, lines}; }
+
+/* ---------------- Completion rules ---------------- */
+function requiredKeys(id){
+  if (QUIZ[id]) return quizKeys(id);
+  if (id === "A1") return ID_ITEMS.map((_, i) => `q${i+1}`);
+  if (id === "A2") return DT_ITEMS.flatMap((_, i) => [`t${i+1}`, `d${i+1}`]);
+  if (id === "A3") return PR_ITEMS.flatMap(([, ans], i) => typeof ans === "object" ? Object.keys(ans).map(v => `q${i+1}${v}`) : [`q${i+1}`]);
+  if (id === "A4") return Array.from({length: 7}, (_, i) => [`l${i+1}`, `w${i+1}`, `f${i+1}`]).flat();
+  if (id === "A6") return [...TOPICS.map((_, i) => `c${i+1}`), "unsure"];
+  return [];
+}
+function progress(id){
+  if (id === "FCS"){
+    const left = FC_BOARDS.filter(x => !boardReady(x.id)).map(x => x.id);
+    return {done: FC_BOARDS.length - left.length, total: FC_BOARDS.length, ready: !left.length, msg: left.length ? `Still to complete: ${left.join(", ")}. Each flowchart must pass its checklist, or have a photo uploaded.` : "All five flowcharts complete. Ready to submit."};
+  }
+  if (CODESETS[id]){
+    const left = CODESETS[id].problems.filter(p => !codeProblemDone(id, p.id)).map(p => p.id);
+    return {done: CODESETS[id].problems.length - left.length, total: CODESETS[id].problems.length, ready: !left.length, msg: left.length ? `Still to complete: ${left.join(", ")} (the code and every test run).` : "All programs complete. Ready to submit."};
+  }
+  if (id === "A5"){
+    const hasWork = board("A5").nodes.length > 0 || !!S.uploads.A5;
+    return {done: hasWork ? 1 : 0, total: 1, ready: boardReady("A5"), msg: hasWork ? "" : "Draw your flowchart or upload a photo to continue."};
+  }
+  if (id === "PS"){
+    const left = PROBLEMS.filter(x => !problemDone(x.id)).map(x => "Problem " + (PROBLEMS.indexOf(x) + 1));
+    return {done: 3 - left.length, total: 3, ready: !left.length, msg: left.length ? `Still to complete: ${left.join(", ")} (IPO, pseudocode, flowchart, code and output).` : "All three problems complete. Ready to submit."};
+  }
+  const keys = requiredKeys(id), a = act(id);
+  const done = keys.filter(k => String(a.answers[k] ?? "").trim() !== "").length;
+  return {done, total: keys.length, ready: done === keys.length};
+}
+
+/* ---------------- Binding & tracking ---------------- */
+function bindActivity(id){
+  $$("#panels [data-go]").forEach(b => b.addEventListener("click", () => goto(b.dataset.go)));
+  if (boardsOf(id).length) bindFlowchart();
+  $$("#panels [data-fb]").forEach(t => t.addEventListener("click", () => { S.fbTab = t.dataset.fb; save(); goto("FCS"); }));
+  $$("#panels [data-cp]").forEach(t => t.addEventListener("click", () => { S.codeTab = S.codeTab || {}; S.codeTab[id] = t.dataset.cp; save(); goto(id); }));
+  $$("#panels [data-ps]").forEach(t => t.addEventListener("click", () => { S.psTab = t.dataset.ps; save(); goto("PS"); }));
+  $(`#${id}-reset`)?.addEventListener("click", () => { S.acts[id] = {answers: {}, log: [], edits: {}, openedAt: null}; save(); goto(id); });
+  $(`#${id}-reveal`)?.addEventListener("click", () => submitActivity(id, true));
+  if (locked(id)) return;
+  const a = act(id);
+  const t0 = new Date(a.openedAt).getTime();
+  $$(`#panels [data-q]`).forEach(el => {
+    const q = el.dataset.q;
+    const record = () => {
+      const v = el.type === "radio" ? (el.checked ? el.value : a.answers[q]) : el.value;
+      a.logged = a.logged || {};
+      if (a.logged[q] === v) return;
+      const prevHad = a.logged[q] != null && a.logged[q] !== "";
+      a.logged[q] = v;
+      a.answers[q] = v;
+      if (prevHad) a.edits[q] = (a.edits[q] || 0) + 1;
+      if (a.log.length < 400) a.log.push({q, v: String(v).slice(0, 200), t: Math.round((Date.now() - t0) / 1000)});
+      save(); updateCount(id);
+    };
+    el.addEventListener("change", record);
+    if (el.tagName !== "SELECT" && el.type !== "radio") el.addEventListener("input", () => { a.answers[q] = el.value; save(); updateCount(id); });
+    if (el.tagName !== "SELECT" && el.type !== "radio") el.addEventListener("blur", record);
+  });
+  $$("#panels textarea.codebox").forEach(t => t.addEventListener("keydown", e => {
+    if (e.key !== "Tab" || e.shiftKey) return;
+    e.preventDefault(); const st = t.selectionStart, en = t.selectionEnd;
+    t.value = t.value.slice(0, st) + "    " + t.value.slice(en); t.selectionStart = t.selectionEnd = st + 4;
+    t.dispatchEvent(new Event("input"));
+  }));
+  const btn = $(`#${id}-submit`);
+  btn?.addEventListener("click", () => askConfirm(id));
+  updateCount(id);
+}
+function updateCount(id){
+  const p = progress(id), c = $(`#${id}-count`), b = $(`#${id}-submit`);
+  if (!c) return;
+  if (id === "A5"){ renderChecklist(); c.textContent = p.msg || (p.ready ? "Ready to submit." : "Complete the checklist, or upload a photo."); }
+  else if (id === "FCS"){ renderChecklist(); c.textContent = p.msg;
+    $$("#panels [data-fb]").forEach(t => t.classList.toggle("ok", boardReady(t.dataset.fb))); }
+  else if (CODESETS[id]){ c.textContent = p.msg;
+    const cur = (S.codeTab || {})[id] || CODESETS[id].problems[0].id, cc = $("#codeCheck");
+    if (cc) cc.innerHTML = codeSetChecks(id, cur).map(x => `<li class="${x.ok?"ok":""}">${esc(x.t)}</li>`).join("");
+    $$("#panels [data-cp]").forEach(t => t.classList.toggle("ok", codeProblemDone(id, t.dataset.cp))); }
+  else if (id === "PS"){ renderChecklist(); c.textContent = p.msg;
+    const cc = $("#codeCheck"); if (cc) cc.innerHTML = codeChecks(FCB).map(x => `<li class="${x.ok?"ok":""}">${esc(x.t)}</li>`).join("");
+    $$("#panels [data-ps]").forEach(t => t.classList.toggle("ok", problemDone(t.dataset.ps))); }
+  else c.textContent = `${p.done} of ${p.total} answered${p.ready ? "" : " · answer everything to submit"}`;
+  if (b){ b.disabled = false; b.classList.toggle("notready", !p.ready); b.title = p.ready ? "" : "Some answers are still missing. Click to see which."; }
+}
+function showMissing(id){
+  const p = progress(id), c = $(`#${id}-count`);
+  const empty = $$("#panels [data-q]").filter(el => el.type !== "radio" && !el.disabled && !String(el.value).trim());
+  const radioGroups = [...new Set($$("#panels input[type=radio][data-q]").map(r => r.name))].filter(n => !$$(`#panels input[name="${n}"]`).some(r => r.checked));
+  empty.forEach(el => el.classList.add("missing"));
+  radioGroups.forEach(n => $(`#panels input[name="${n}"]`)?.closest(".rating")?.classList.add("missing"));
+  if (c) c.innerHTML = `<b class="fb bad">Not ready to submit.</b> ${esc(p.msg || `${p.done} of ${p.total} answered. The empty answers are highlighted in red.`)}`;
+  const first = empty[0] || (radioGroups[0] && $(`#panels input[name="${radioGroups[0]}"]`));
+  if (first){ first.scrollIntoView({behavior: "smooth", block: "center"}); first.focus?.({preventScroll: true}); }
+}
+document.addEventListener("input", e => e.target.classList?.remove("missing"));
+document.addEventListener("change", e => e.target.closest?.(".rating")?.classList.remove("missing"));
+function askConfirm(id){
+  if (!progress(id).ready){ showMissing(id); return; }
+  const box = $(`#${id}-actions`);
+  box.innerHTML = `<div class="confirm" role="alert">You cannot change your answers after submitting. <button class="btn small" type="button" id="${id}-yes">Submit now</button><button class="btn small ghost" type="button" id="${id}-no">Keep working</button></div>`;
+  $(`#${id}-yes`).focus();
+  $(`#${id}-no`).addEventListener("click", () => { box.innerHTML = `<button class="btn" type="button" id="${id}-submit">Submit Activity</button>`; $(`#${id}-submit`).addEventListener("click", () => askConfirm(id)); updateCount(id); });
+  $(`#${id}-yes`).addEventListener("click", () => submitActivity(id));
+}
+async function submitActivity(id, force){
+  const a = act(id);
+  if (!force && !progress(id).ready) return;
+  const scorers = {A1: [gradeA1, 10], A2: [gradeA2, 12], A3: [gradeA3, 10], A4: [() => gradeA4().score, 7], PS: [gradePS, CODE_MAX]};
+  if (QUIZ[id]){ a.score = gradeQuiz(id); a.max = QUIZ[id].max; }
+  else if (CODESETS[id]){ a.score = gradeCodeSet(id); a.max = codeSetMax(id); }
+  else if (scorers[id]){ a.score = scorers[id][0](); a.max = scorers[id][1]; }
+  a.submittedAt = new Date().toISOString();
+  const timeSpentSec = Math.round((Date.now() - new Date(a.openedAt).getTime()) / 1000);
+  const extra = {activity: id, activityTitle: ACTS.find(x => x.id === id).title, answers: readableAnswers(id), score: a.score ?? "", max: a.max ?? "",
+                 timeSpentSec, editsTotal: Object.values(a.edits).reduce((s, n) => s + n, 0), inputLog: a.log};
+  if (boardsOf(id).length){
+    extra.images = {}; extra.flowchartShapes = {};
+    const keys = boardsOf(id);
+    for (const k of keys){
+      const tag = k === "A5" ? "warmup" : k;
+      extra.flowchartShapes[tag] = board(k);
+      if (board(k).nodes.length) extra.images[tag + "_drawing"] = await exportPNG(k);
+      if (S.uploads[k]) extra.images[tag + "_photo"] = S.uploads[k];
+    }
+  }
+  save();
+  send("activity_submit", extra);
+  if (unlockedIndex() >= ACTS.length){ send("lab_finished", {totalScore: totalScore().score, totalMax: totalScore().max}); }
+  goto(id);
+}
+function readableAnswers(id){
+  if (QUIZ[id]) return quizReadable(id);
+  if (CODESETS[id]) return codeSetReadable(id);
+  const a = act(id).answers, out = {};
+  if (id === "FCS") FC_BOARDS.forEach(f => { const bd = board(f.id); out[`${f.id} ${f.title}`] = `${bd.nodes.length} shapes, ${bd.nodes.filter(n => n.type === "dec").length} decisions${S.uploads[f.id] ? ", photo uploaded" : ""}`; });
+  if (id === "A1") ID_ITEMS.forEach(([n], i) => out[`${i+1}. ${n}`] = REASONS[a[`q${i+1}`]] || "");
+  else if (id === "A2") DT_ITEMS.forEach(([w], i) => out[`${i+1}. ${w}`] = `${a[`t${i+1}`] || ""} | ${a[`d${i+1}`] || ""}`);
+  else if (id === "A3") PR_ITEMS.forEach(([s, ans], i) => out[`${i+1}. ${s}`] = typeof ans === "object" ? Object.keys(ans).map(v => `${v}=${a[`q${i+1}${v}`] ?? ""}`).join(", ") : (a[`q${i+1}`] ?? ""));
+  else if (id === "A4") for (let k = 1; k <= 7; k++) out[`Error ${k}`] = `line ${a[`l${k}`] || "?"} | ${a[`w${k}`] || ""} | ${a[`f${k}`] || ""}`;
+  else if (id === "A5") out["Flowchart"] = `${board("A5").nodes.length} shapes, ${board("A5").links.length} arrows${S.uploads.A5 ? ", photo uploaded" : ""}`;
+  else if (id === "PS") PROBLEMS.forEach((x, i) => { PS_FIELDS.forEach(([f, lbl]) => out[`P${i+1} ${lbl}`] = a[x.id + f] || ""); out[`P${i+1} Flowchart`] = `${board(x.id).nodes.length} shapes${S.uploads[x.id] ? ", photo uploaded" : ""}`;
+    const ck = codeChecks(x.id); out[`P${i+1} Code checks`] = `${ck.filter(c => c.ok).length}/${ck.length} — missing: ${ck.filter(c => !c.ok).map(c => c.t).join("; ") || "none"}`; });
+  else if (id === "A6"){ TOPICS.forEach((t, i) => out[t] = a[`c${i+1}`] || ""); out["Still unsure"] = a.unsure || ""; out["Learned"] = a.learned || ""; }
+  return out;
+}
+function actMax(id){
+  if (typeof QUIZ !== "undefined" && QUIZ[id]) return QUIZ[id].max;
+  const fixed = {A1: 10, A2: 12, A3: 10, A4: 7};
+  if (fixed[id]) return fixed[id];
+  if (typeof CODESETS !== "undefined" && CODESETS[id]) return codeSetMax(id);
+  return null;
+}
+function totalScore(){ let s = 0, m = 0; ACTS.map(x => x.id).forEach(id => { const a = act(id); if (a.max){ s += a.score; m += a.max; } }); return {score: s, max: m}; }
+
+/* ---------------- Done screen ---------------- */
+function renderDone(){
+  const t = totalScore();
+  const stamp = new Date(act("A6").submittedAt || Date.now());
+  const code = `${S.matric}-${stamp.toISOString().slice(0,16).replace(/[-:T]/g,"")}-${hash(S.matric + JSON.stringify(S.acts)).slice(0,6)}`;
+  const tiles = ACTS.map((x, i) => { const a = act(x.id); return `<div><span>${i+1}. ${esc(x.short)}</span><b>${a.max ? `${a.score} / ${a.max}` : "Submitted"}</b></div>`; }).join("");
+  return `<section class="sheet"><div class="eyebrow">${esc(CONFIG.KIND)} complete</div><h2>Well done, ${esc(S.name.split(" ")[0])}</h2>
+  <p class="lede">Your auto-marked score is <b>${t.score} / ${t.max}</b>. ${esc(CONFIG.MANUAL_NOTE)}</p>
+  <div class="results">${tiles}</div>
+  <div class="field"><span class="hint">Submission receipt. Take a screenshot as proof of submission.</span><div class="receipt">${esc(S.name)} · ${esc(S.matric)} · ${esc(S.group)}<br>${stamp.toLocaleString()}<br>Receipt: ${code}</div></div>
+  <div class="dl"><div style="flex:1;min-width:220px"><b>Submit to Moodle</b><div class="hint">Download your answers as a PDF and upload it to the ${esc(CONFIG.SHORT)} submission in Moodle. File name: <span class="mono">${esc(S.matric)}_${esc(CONFIG.FILE_TAG)}.pdf</span></div></div><button class="btn" type="button" id="pdfBtn">Download PDF</button></div>
+  <div id="pdfMsg" class="hint" role="status"></div>
+  <div id="doneSync"></div></section>`;
+}
+function bindDone(){
+  $("#pdfBtn")?.addEventListener("click", makePDF); bindDoneSync();
+  if (inFrame) $("#pdfMsg").innerHTML = `This page is shown inside Moodle or Teams, which can block the PDF download. If the download does not work, ${newTabLink()} and click Download PDF there. Your answers are kept.`;
+}
+function bindDoneSync(){ const el = $("#doneSync"); if (CONFIG.SCRIPT_URL && S.queue.length) el.innerHTML = `<div class="note">Some answers have not reached your lecturer yet. Keep this page open with internet on; it retries automatically.</div>`; }
+/* ---------------- PDF for Moodle ---------------- */
+const pdfTxt = v => String(v ?? "").replace(/␣/g, "_").replace(/⏎/g, " [Enter] ").replace(/[✓✗]/g, "").replace(/→/g, "->").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x09\x0A\x0D\x20-\xFF]/g, "?");
+function pdfRows(id){
+  const a = act(id).answers;
+  if (QUIZ[id]) return QUIZ[id].items.map((it, i) => {
+    const label = [it.code, it.input ? "Input: " + it.input : "", it.ask].filter(Boolean).join("\n");
+    let v;
+    if (it.k === "mcq") v = a[it.q] != null && a[it.q] !== "" ? qOpts(id, it)[+a[it.q]] : "";
+    else if (it.k === "text" || it.k === "cond") v = a[it.q] || "";
+    else v = Object.keys(it.vars).map(x => `${it.lbl?.[x] || x} = ${a[it.q + x] ?? ""}`).join(", ");
+    const ok = quizItemOk(id, it);
+    return [String(i+1), label, v, ok ? "Correct" : (it.k === "cond" ? "Example: " : "Answer: ") + quizExpect(id, it)];
+  });
+  if (id === "A1") return ID_ITEMS.map(([n, ans], i) => [String(i+1), n, REASONS[a[`q${i+1}`]] || "", a[`q${i+1}`] === ans ? "Correct" : "Answer: " + REASONS[ans]]);
+  if (id === "A2") return DT_ITEMS.map(([w, acc], i) => { const r = gradeA2Row(i); return [String(i+1), w, `${a[`t${i+1}`] || ""}\n${a[`d${i+1}`] || ""}`, `${r.type ? "Type correct" : "Expected " + acc[0]}; ${r.decl ? "declaration valid" : "check declaration"}`]; });
+  if (id === "A3") return PR_ITEMS.map(([st, ans], i) => { const n = i + 1, obj = typeof ans === "object";
+    const v = obj ? Object.keys(ans).map(x => `${x} = ${a[`q${n}${x}`] ?? ""}`).join(", ") : (a[`q${n}`] ?? "");
+    const ok = obj ? Object.keys(ans).every(x => numEq(a[`q${n}${x}`], ans[x])) : numEq(a[`q${n}`], ans);
+    return [String(n), st, v, ok ? "Correct" : "Answer: " + (obj ? Object.entries(ans).map(([k, e]) => `${k} = ${e}`).join(", ") : ans)]; });
+  if (id === "A4") return Array.from({length: 7}, (_, i) => { const n = i + 1, ln = a[`l${n}`];
+    const ok = ln && BUG_LINES[ln] && firstOccurrence(ln, n);
+    return [String(n), `Line ${ln || "?"}`, `${a[`w${n}`] || ""}\nFix: ${a[`f${n}`] || ""}`, ok ? "Error line found" : "Not an error line, or repeated"]; });
+  if (id === "A6") return [...TOPICS.map((t, i) => [String(i+1), t, `Confidence ${a[`c${i+1}`] || "-"} / 5`, ""]), ["", "Still unsure about", a.unsure || "", ""], ["", "Learned today", a.learned || "", ""]];
+  return [];
+}
+const loadScript = src => new Promise(res => { const s = document.createElement("script"); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
+async function ensurePDFLib(){
+  const ok = () => !!(window.jspdf?.jsPDF && window.jspdf.jsPDF.API?.autoTable);
+  if (ok()) return true;
+  if (!window.jspdf?.jsPDF) await loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
+  if (window.jspdf?.jsPDF && !window.jspdf.jsPDF.API?.autoTable) await loadScript("https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js");
+  return ok();
+}
+const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const newTabLink = () => `<a href="${esc(location.href)}" target="_blank" rel="noopener">open this page in a new tab</a>`;
+async function makePDF(){
+  const msg = $("#pdfMsg"), btn = $("#pdfBtn");
+  btn.disabled = true; msg.textContent = "Preparing your PDF…";
+  if (!(await ensurePDFLib())){
+    btn.disabled = false;
+    msg.innerHTML = "The PDF tool could not be loaded. The network may be blocking it. Try another network (for example your phone's hotspot) or another browser, then click Download PDF again. Your answers are kept.";
+    return;
+  }
+  try{
+    const { jsPDF } = window.jspdf, doc = new jsPDF({unit: "mm", format: "a4"});
+    const W = 210, M = 15, CW = W - 2 * M, PH = 297;
+    let y = M;
+    const need = h => { if (y + h > PH - M){ doc.addPage(); y = M; } };
+    const line = (t, size = 10, style = "normal", color = [24, 33, 47]) => {
+      doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color);
+      const parts = doc.splitTextToSize(pdfTxt(t), CW);
+      parts.forEach(pt => { need(size * 0.45); doc.text(pt, M, y); y += size * 0.45; });
+    };
+    const t = totalScore(), stamp = new Date(act("A6").submittedAt || Date.now());
+    const receipt = `${S.matric}-${stamp.toISOString().slice(0,16).replace(/[-:T]/g,"")}-${hash(S.matric + JSON.stringify(S.acts)).slice(0,6)}`;
+    line("BITP 1113 Programming Technique", 9, "normal", [91, 102, 120]);
+    line(CONFIG.TITLE, 18, "bold"); y += 2;
+    doc.autoTable({startY: y, theme: "plain", margin: {left: M, right: M}, styles: {fontSize: 10, cellPadding: 1.2},
+      columnStyles: {0: {fontStyle: "bold", cellWidth: 38}},
+      body: [["Name", pdfTxt(S.name)], ["Matric number", S.matric], ["Section / group", pdfTxt(S.group)],
+             ["Started", new Date(S.startedAt).toLocaleString()], ["Completed", stamp.toLocaleString()],
+             ["Auto-marked score", `${t.score} / ${t.max}`], ["Receipt", receipt]]});
+    y = doc.lastAutoTable.finalY + 4;
+    if (CONFIG.MANUAL_NOTE) line(CONFIG.MANUAL_NOTE, 9, "italic", [91, 102, 120]);
+    for (const [i, A] of ACTS.entries()){
+      const a = act(A.id);
+      need(18); y += 5;
+      line(`${i+1}. ${A.title}${a.max ? `   (${a.score} / ${a.max})` : ""}`, 13, "bold", [29, 78, 216]);
+      y += 1;
+      if (CODESETS[A.id]){
+        for (const P of CODESETS[A.id].problems){
+          need(14); y += 2; line(`${P.id}: ${P.title} (${P.uses})`, 11, "bold");
+          const mono = (title, txt) => { need(14); line(title, 9.5, "bold");
+            doc.setFont("courier", "normal"); doc.setFontSize(8.5); doc.setTextColor(24, 33, 47);
+            pdfTxt(txt || "-").replace(/\t/g, "    ").split("\n").forEach(l => doc.splitTextToSize(l || " ", CW).forEach(pt => { need(4); doc.text(pt, M, y); y += 4; }));
+            y += 1.5; };
+          mono("C++ code", a.answers[P.id + "code"]);
+          P.runs.forEach((r, i) => mono(`Run ${i+1} - input: ${r.in}`, a.answers[`${P.id}r${i+1}`]));
+          const ck = codeSetChecks(A.id, P.id);
+          doc.autoTable({startY: y, margin: {left: M, right: M}, styles: {fontSize: 8.5, cellPadding: 1.4}, headStyles: {fillColor: [227, 234, 252], textColor: [24, 33, 47]},
+            head: [[`Automatic checks (${ck.filter(c => c.ok).length} / ${ck.length})`, "Result"]],
+            body: ck.map(c => [pdfTxt(c.t), c.ok ? "Passed" : "Not met"]),
+            didParseCell: d => { if (d.section === "body" && d.column.index === 1) d.cell.styles.textColor = d.cell.raw === "Passed" ? [21, 128, 61] : [185, 28, 28]; }});
+          y = doc.lastAutoTable.finalY + 3;
+        }
+        continue;
+      }
+      if (boardsOf(A.id).length){
+        const keys = boardsOf(A.id);
+        for (const k of keys){
+          if (A.id === "FCS"){ const f = FC_BOARDS.find(x => x.id === k); need(12); y += 2; line(`${f.id}: ${f.title}`, 11, "bold"); line(f.text.replace(/<[^>]+>/g, ""), 9, "normal", [60, 70, 85]); y += 1; }
+          if (A.id === "PS"){
+            const P = PROBLEMS.find(x => x.id === k);
+            need(12); y += 2; line(`Problem ${PROBLEMS.indexOf(P)+1}: ${P.title}`, 11, "bold");
+            doc.autoTable({startY: y, margin: {left: M, right: M}, styles: {fontSize: 9, cellPadding: 2, valign: "top"}, headStyles: {fillColor: [227, 234, 252], textColor: [24, 33, 47]},
+              head: [["Input", "Process", "Output"]], body: [[pdfTxt(a.answers[k + "in"]), pdfTxt(a.answers[k + "proc"]), pdfTxt(a.answers[k + "out"])]]});
+            y = doc.lastAutoTable.finalY + 3;
+            const mono = (title, txt) => { need(16); line(title, 10, "bold");
+              doc.setFont("courier", "normal"); doc.setFontSize(9); doc.setTextColor(24, 33, 47);
+              pdfTxt(txt).replace(/\t/g, "    ").split("\n").forEach(l => doc.splitTextToSize(l || " ", CW).forEach(pt => { need(4.2); doc.text(pt, M, y); y += 4.2; }));
+              y += 2; };
+            mono("Pseudocode", a.answers[k + "pseudo"]);
+            mono("C++ code", a.answers[k + "code"]);
+            mono("Program output", a.answers[k + "run"]);
+            const ck = codeChecks(k);
+            doc.autoTable({startY: y, margin: {left: M, right: M}, styles: {fontSize: 8.5, cellPadding: 1.4}, headStyles: {fillColor: [227, 234, 252], textColor: [24, 33, 47]},
+              head: [[`Automatic code checks (${ck.filter(c => c.ok).length} / ${ck.length})`, "Result"]],
+              body: ck.map(c => [pdfTxt(c.t), c.ok ? "Passed" : "Not found"]),
+              didParseCell: d => { if (d.section === "body" && d.column.index === 1) d.cell.styles.textColor = d.cell.raw === "Passed" ? [21, 128, 61] : [185, 28, 28]; }});
+            y = doc.lastAutoTable.finalY + 3;
+          }
+          const imgs = [];
+          if (board(k).nodes.length) imgs.push(["Flowchart (drawn)", await exportPNG(k)]);
+          if (S.uploads[k]) imgs.push(["Flowchart (photo)", S.uploads[k]]);
+          for (const [cap, src] of imgs){
+            if (!src) continue;
+            const dim = await new Promise(r => { const im = new Image(); im.onload = () => r([im.width, im.height]); im.onerror = () => r(null); im.src = src; });
+            if (!dim) continue;
+            let w = CW, h = w * dim[1] / dim[0];
+            const maxH = PH - 2 * M - 10; if (h > maxH){ h = maxH; w = h * dim[0] / dim[1]; }
+            need(h + 8); line(cap, 9, "italic", [91, 102, 120]);
+            doc.addImage(src, src.startsWith("data:image/png") ? "PNG" : "JPEG", M, y, w, h); y += h + 4;
+          }
+        }
+        continue;
+      }
+      doc.autoTable({startY: y, margin: {left: M, right: M}, styles: {fontSize: 9, cellPadding: 1.8, valign: "top"},
+        headStyles: {fillColor: [227, 234, 252], textColor: [24, 33, 47]},
+        columnStyles: {0: {cellWidth: 8}, 1: {cellWidth: 62, font: "courier"}, 3: {cellWidth: 45}},
+        head: [["#", "Question", "Your answer", A.id === "A6" ? "" : "Result"]],
+        body: pdfRows(A.id).map(r => r.map(pdfTxt)),
+        didParseCell: d => { if (d.section === "body" && d.column.index === 3){ const v = String(d.cell.raw); d.cell.styles.textColor = v.startsWith("Correct") || v.startsWith("Error line found") ? [21, 128, 61] : [185, 28, 28]; } }});
+      y = doc.lastAutoTable.finalY + 2;
+    }
+    const pages = doc.getNumberOfPages();
+    for (let n = 1; n <= pages; n++){ doc.setPage(n); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(120, 130, 145);
+      doc.text(`${S.matric} · ${pdfTxt(S.name)} · Receipt ${receipt}`.replace(/·/g, "|"), M, PH - 8); doc.text(`Page ${n} of ${pages}`, W - M, PH - 8, {align: "right"}); }
+    const fname = `${S.matric}_${CONFIG.FILE_TAG}.pdf`;
+    const url = URL.createObjectURL(doc.output("blob"));
+    try { doc.save(fname); } catch (e) {}
+    msg.innerHTML = `PDF created. If no file was downloaded, <a href="${url}" download="${esc(fname)}" target="_blank" rel="noopener"><b>click here to open your PDF</b></a> and save it, then upload it to Moodle.` + (inFrame ? ` This page is shown inside another page, which can block downloads, so ${newTabLink()}.` : "");
+    send("pdf_downloaded");
+  }catch(e){ msg.textContent = "The PDF could not be created: " + e.message; }
+  btn.disabled = false;
+}
+function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase(); }
+
+/* ---------------- Flowchart editor ---------------- */
+const SHAPES = {term:{w:160,h:50,text:"Start"}, io:{w:200,h:56,text:"Input"}, proc:{w:200,h:56,text:"Process"}, call:{w:220,h:56,text:"Function call"}, dec:{w:180,h:96,text:"Condition?"}};
+let FC = {sel:null, selLink:null, connect:false, src:null, drag:null};
+function fcChecks(k = FCB){
+  const bd = board(k), n = bd.nodes;
+  const spec = (FC_BOARDS.find(f => f.id === k) || {}).spec;
+  if (spec && spec.fn) return fcFunctionChecks(bd, spec);
+  if (spec) return fcSelectionChecks(bd, spec);
+  const terms = n.filter(x => x.type === "term").length, ios = n.filter(x => x.type === "io").length, procs = n.filter(x => x.type === "proc").length;
+  const linked = n.length > 0 && n.every(x => bd.links.some(l => l.from === x.id || l.to === x.id));
+  const labelled = n.length > 0 && n.every(x => x.text.trim() && (x.type === "term" || x.text.trim() !== SHAPES[x.type].text));
+  return [
+    {t:"Has a Start and an End terminator", ok: terms >= 2},
+    {t:"Has input and output symbols (parallelograms)", ok: ios >= 2},
+    {t:"Has at least one process box", ok: procs >= 1},
+    {t:"Every shape is connected by an arrow", ok: linked},
+    {t:"Every input/output, process and decision shape has your own text", ok: labelled}
+  ];
+}
+function renderChecklist(){
+  const ul = $("#fcCheck"); if (!ul) return;
+  ul.innerHTML = fcChecks().map(c => `<li class="${c.ok?"ok":""}">${esc(c.t)}</li>`).join("") + (S.uploads[FCB] ? `<li class="ok">Photo uploaded (the checklist is optional when you upload)</li>` : "");
+}
+function nodePoly(n){
+  const {x, y, w, h} = n;
+  if (n.type === "io"){ const k = 16; return `<polygon class="shape" points="${x+k},${y} ${x+w},${y} ${x+w-k},${y+h} ${x},${y+h}"/>`; }
+  if (n.type === "dec") return `<polygon class="shape" points="${x+w/2},${y} ${x+w},${y+h/2} ${x+w/2},${y+h} ${x},${y+h/2}"/>`;
+  if (n.type === "term") return `<rect class="shape term" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}"/>`;
+  if (n.type === "call") return `<rect class="shape" x="${x}" y="${y}" width="${w}" height="${h}"/><path class="shape-ln" d="M${x+14},${y} V${y+h} M${x+w-14},${y} V${y+h}"/>`;
+  return `<rect class="shape" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+}
+function wrapText(s, max){
+  const words = String(s).split(/\s+/), lines = []; let cur = "";
+  words.forEach(w => { if ((cur + " " + w).trim().length > max && cur){ lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); });
+  if (cur) lines.push(cur); return lines.slice(0, 4);
+}
+function textSVG(n){
+  const max = n.type === "dec" ? 14 : 22, lines = wrapText(n.text, max), lh = 17, y0 = n.y + n.h/2 - (lines.length - 1) * lh / 2;
+  return `<text text-anchor="middle" dominant-baseline="middle">${lines.map((l, i) => `<tspan x="${n.x + n.w/2}" y="${y0 + i*lh}">${esc(l)}</tspan>`).join("")}</text>`;
+}
+function anchor(n, toward){
+  const cx = n.x + n.w/2, cy = n.y + n.h/2, dx = toward.x - cx, dy = toward.y - cy;
+  if (Math.abs(dy) * n.w >= Math.abs(dx) * n.h) return dy > 0 ? {x: cx, y: n.y + n.h, side: "v"} : {x: cx, y: n.y, side: "v"};
+  return dx > 0 ? {x: n.x + n.w, y: cy, side: "h"} : {x: n.x, y: cy, side: "h"};
+}
+function linkPath(l, bd = B()){
+  const a = bd.nodes.find(n => n.id === l.from), b = bd.nodes.find(n => n.id === l.to);
+  if (!a || !b) return null;
+  if (b.y + b.h <= a.y){
+    const left = Math.max(8, Math.min(a.x, b.x) - 24 - Math.min(70, (a.y - b.y) / 10)), ys = a.y + a.h/2, yt = b.y + b.h/2;
+    return {d: `M${a.x},${ys} H${left} V${yt} H${b.x}`, mx: left, my: (ys + yt) / 2};
+  }
+  const s = anchor(a, {x: b.x + b.w/2, y: b.y + b.h/2}), t = anchor(b, {x: a.x + a.w/2, y: a.y + a.h/2});
+  let d;
+  if (s.side === "v" && t.side === "v"){ const my = (s.y + t.y) / 2; d = `M${s.x},${s.y} V${my} H${t.x} V${t.y}`; }
+  else if (s.side === "h" && t.side === "h"){ const mx = (s.x + t.x) / 2; d = `M${s.x},${s.y} H${mx} V${t.y} H${t.x}`; }
+  else if (s.side === "v"){ d = `M${s.x},${s.y} V${t.y} H${t.x}`; }
+  else { d = `M${s.x},${s.y} H${t.x} V${t.y}`; }
+  return {d, mx: (s.x + t.x) / 2, my: (s.y + t.y) / 2};
+}
+function fcHeight(bd = B()){ return Math.max(900, ...bd.nodes.map(n => n.y + n.h + 120)); }
+function renderFC(){
+  const svg = $("#fc"); if (!svg) return;
+  const H = fcHeight(); svg.setAttribute("viewBox", `0 0 720 ${H}`);
+  let grid = ""; for (let gx = 40; gx < 720; gx += 40) grid += `<line class="gridline" x1="${gx}" y1="0" x2="${gx}" y2="${H}"/>`; for (let gy = 40; gy < H; gy += 40) grid += `<line class="gridline" x1="0" y1="${gy}" x2="720" y2="${gy}"/>`;
+  const links = B().links.map(l => { const p = linkPath(l); if (!p) return "";
+    const lbl = l.label ? `<rect class="lbl-bg" x="${p.mx - l.label.length*4.5 - 6}" y="${p.my - 11}" width="${l.label.length*9 + 12}" height="22" rx="4"/><text x="${p.mx}" y="${p.my + 1}" text-anchor="middle" dominant-baseline="middle">${esc(l.label)}</text>` : "";
+    return `<g data-link="${l.id}"><path class="hit" d="${p.d}"/><path class="link ${FC.selLink===l.id?"sel":""}" d="${p.d}" marker-end="url(#ah)"/>${lbl}</g>`; }).join("");
+  const nodes = B().nodes.map(n => `<g class="node ${FC.sel===n.id?"sel":""} ${FC.src===n.id?"src":""}" data-node="${n.id}">${nodePoly(n)}${textSVG(n)}</g>`).join("");
+  const empty = B().nodes.length ? "" : `<text x="360" y="120" text-anchor="middle" style="fill:var(--muted)">Your flowchart is empty. Add a Start / End shape to begin.</text>`;
+  svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker></defs>${grid}${links}${nodes}${empty}`;
+  const lab = $("#fcLabel"), del = $("#toolDelete");
+  if (lab){
+    const n = B().nodes.find(x => x.id === FC.sel), l = B().links.find(x => x.id === FC.selLink);
+    lab.disabled = !(n || l);
+    lab.placeholder = l ? "Arrow label, e.g. Yes or No" : "Select a shape or arrow, then type here";
+    if (document.activeElement !== lab) lab.value = n ? n.text : l ? (l.label || "") : "";
+    del.disabled = !(n || l);
+  }
+  updateCount(CUR);
+}
+function svgPoint(e){ const svg = $("#fc"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function fcLog(what){ what = (FCB !== "A5" ? FCB + " " : "") + what; const a = act(CUR); if (!a.openedAt) a.openedAt = new Date().toISOString(); if (a.log.length < 400) a.log.push({q: "flowchart", v: what, t: Math.round((Date.now() - new Date(a.openedAt).getTime()) / 1000)}); }
+function bindFlowchart(){
+  if (FC.board !== FCB) FC = {sel:null, selLink:null, connect:false, src:null, drag:null, board:FCB};
+  FC.connect = false; FC.src = null;
+  $$("#panels [data-tab]").forEach(b => b.addEventListener("click", () => { S.fcTabs[FCB] = b.dataset.tab; save(); rerender(); }));
+  renderFC();
+  bindUpload();
+  if (locked(CUR)) return;
+  const svg = $("#fc");
+  $$("#panels [data-add]").forEach(b => b.addEventListener("click", () => {
+    const t = b.dataset.add, d = SHAPES[t];
+    const bottom = B().nodes.length ? Math.max(...B().nodes.map(n => n.y + n.h)) : 0;
+    const terms = B().nodes.filter(n => n.type === "term").length;
+    const n = {id: uid(), type: t, w: d.w, h: d.h, x: Math.round((360 - d.w/2) / 10) * 10, y: Math.round((bottom + (bottom ? 50 : 40)) / 10) * 10, text: t === "term" && terms >= 1 ? "End" : d.text};
+    B().nodes.push(n); FC.sel = n.id; FC.selLink = null; fcLog(`add ${t}`); save(); renderFC();
+    const lab = $("#fcLabel"); lab.focus(); lab.select();
+  }));
+  const conn = $("#toolConnect");
+  conn.addEventListener("click", () => { FC.connect = !FC.connect; FC.src = null; conn.setAttribute("aria-pressed", FC.connect);
+    $("#fcHint").innerHTML = FC.connect ? "<b>Connect mode:</b> tap the shape the arrow starts from, then the shape it points to. Tap <b>Connect arrow</b> again to finish." : "Add shapes, drag to arrange, then use <b>Connect arrow</b>: tap the first shape, then the next."; renderFC(); });
+  $("#toolDelete").addEventListener("click", deleteSelected);
+  $("#toolClear").addEventListener("click", () => { $("#clearConfirm").hidden = false; });
+  $("#clearNo").addEventListener("click", () => { $("#clearConfirm").hidden = true; });
+  $("#clearYes").addEventListener("click", () => { S.boards[FCB] = {nodes: [], links: []}; FC.sel = FC.selLink = FC.src = null; $("#clearConfirm").hidden = true; fcLog("clear all"); save(); renderFC(); });
+  $("#fcLabel").addEventListener("input", e => {
+    const n = B().nodes.find(x => x.id === FC.sel), l = B().links.find(x => x.id === FC.selLink);
+    if (n) n.text = e.target.value.slice(0, 80); else if (l) l.label = e.target.value.slice(0, 12);
+    save(); renderFC();
+  });
+  $("#fcLabel").addEventListener("change", e => fcLog(`text: ${e.target.value.slice(0, 60)}`));
+  svg.addEventListener("pointerdown", e => {
+    const g = e.target.closest("[data-node]"), lg = e.target.closest("[data-link]");
+    if (g){
+      const id = g.dataset.node;
+      if (FC.connect){
+        if (!FC.src){ FC.src = id; }
+        else if (FC.src !== id){
+          if (!B().links.some(l => l.from === FC.src && l.to === id)){ B().links.push({id: uid(), from: FC.src, to: id, label: ""}); fcLog("connect"); }
+          FC.src = id; save();
+        }
+        renderFC(); return;
+      }
+      FC.sel = id; FC.selLink = null;
+      const n = B().nodes.find(x => x.id === id), p = svgPoint(e);
+      FC.drag = {id, dx: p.x - n.x, dy: p.y - n.y, moved: false};
+      svg.setPointerCapture(e.pointerId); renderFC(); return;
+    }
+    if (lg && !FC.connect){ FC.selLink = lg.dataset.link; FC.sel = null; renderFC(); return; }
+    FC.sel = FC.selLink = null; if (FC.connect) FC.src = null; renderFC();
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!FC.drag) return;
+    const n = B().nodes.find(x => x.id === FC.drag.id), p = svgPoint(e);
+    n.x = Math.max(0, Math.min(720 - n.w, Math.round((p.x - FC.drag.dx) / 10) * 10));
+    n.y = Math.max(0, Math.round((p.y - FC.drag.dy) / 10) * 10);
+    FC.drag.moved = true; renderFC();
+  });
+  const end = () => { if (FC.drag?.moved){ fcLog("move"); save(); } FC.drag = null; };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  if (!window.__fcKeys){ window.__fcKeys = true; document.addEventListener("keydown", e => {
+    if (!$("#fc") || locked(CUR)) return;
+    if ((e.key === "Delete" || e.key === "Backspace") && document.activeElement === document.body) deleteSelected();
+    if (e.key === "Escape" && FC.connect) $("#toolConnect")?.click();
+  }); }
+}
+function deleteSelected(){
+  if (FC.sel){ B().links = B().links.filter(l => l.from !== FC.sel && l.to !== FC.sel); B().nodes = B().nodes.filter(n => n.id !== FC.sel); fcLog("delete shape"); }
+  else if (FC.selLink){ B().links = B().links.filter(l => l.id !== FC.selLink); fcLog("delete arrow"); }
+  FC.sel = FC.selLink = null; save(); renderFC();
+}
+function exportPNG(k = FCB){
+  const bd = board(k), H = fcHeight(bd), ink = "#111827";
+  const nodes = bd.nodes.map(n => nodePoly(n).replace(/class="shape term"/, `fill="#e3eafc" stroke="${ink}" stroke-width="2"`).replace(/class="shape"/, `fill="#ffffff" stroke="${ink}" stroke-width="2"`).replace(/class="shape-ln"/, `fill="none" stroke="${ink}" stroke-width="2"`) + textSVG(n).replace("<text ", `<text fill="${ink}" font-family="Arial, sans-serif" font-size="15" `)).join("");
+  const links = bd.links.map(l => { const p = linkPath(l, bd); if (!p) return "";
+    const lbl = l.label ? `<rect x="${p.mx - l.label.length*4.5 - 6}" y="${p.my - 11}" width="${l.label.length*9 + 12}" height="22" fill="#ffffff"/><text x="${p.mx}" y="${p.my + 1}" text-anchor="middle" dominant-baseline="middle" fill="${ink}" font-family="Arial, sans-serif" font-size="14">${esc(l.label)}</text>` : "";
+    return `<path d="${p.d}" stroke="${ink}" stroke-width="2" fill="none" marker-end="url(#ah)"/>${lbl}`; }).join("");
+  const header = `<text x="16" y="26" fill="#475569" font-family="Arial, sans-serif" font-size="13">${esc(S.name)} · ${esc(S.matric)} · ${esc(S.group)} · ${new Date().toLocaleString()}</text>`;
+  const src = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="${H}" viewBox="0 0 720 ${H}"><rect width="720" height="${H}" fill="#ffffff"/><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${ink}"/></marker></defs>${header}${links}${nodes}</svg>`;
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => { const c = document.createElement("canvas"); c.width = 720; c.height = H; const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0); try{ res(c.toDataURL("image/png")); }catch(e){ res(""); } };
+    img.onerror = () => res("");
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
+  });
+}
+function bindUpload(){
+  const f = $("#upFile"), drop = $("#drop");
+  if (!f) return;
+  const take = file => {
+    if (!file || !file.type.startsWith("image/")){ return; }
+    const r = new FileReader();
+    r.onload = () => { const img = new Image(); img.onload = () => {
+      const m = 1400, k = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      S.uploads[FCB] = c.toDataURL("image/jpeg", 0.8); fcLog("upload photo"); save(); rerender(); };
+      img.src = r.result; };
+    r.readAsDataURL(file);
+  };
+  f.addEventListener("change", () => take(f.files[0]));
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files[0]); });
+  $("#upRemove")?.addEventListener("click", () => { delete S.uploads[FCB]; fcLog("remove photo"); save(); rerender(); });
+}
+
+initGate();
+</script>
+
+</body></html>
