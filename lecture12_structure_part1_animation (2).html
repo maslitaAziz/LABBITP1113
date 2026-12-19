@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structured Data (Part 1) — animated</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+
+:root{
+  --bg:#f4f5f8; --paper:#ffffff; --ink:#152036; --muted:#5b6678; --line:#d9dee7;
+  --accent:#2551d9; --accent-soft:#e3eaff; --amber:#ffd45c; --amber-soft:#fff3cc;
+  --ok:#1f9d55; --ok-soft:#d9f5e4; --bad:#d63b3b; --bad-soft:#fde2e2; --fn:#7a3fd1; --fn-soft:#f1e9fd;
+  --code:#0f1a2e; --code-ink:#e3e9f5;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body)}
+body{min-height:100vh;display:flex;flex-direction:column}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;font-size:14px;color:var(--muted)}
+header.top b{color:var(--ink)}
+main{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:0 20px}
+.slide{width:100%;max-width:1280px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px 32px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 30px rgba(21,32,54,.06)}
+.kicker{font:700 13px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font-size:34px;line-height:1.15;margin:2px 0 0}
+.idea{font-size:19px;line-height:1.45;color:var(--muted);margin:0;max-width:70ch}
+.idea b{color:var(--ink)}
+code{font-family:var(--f-mono);font-size:.92em;background:var(--accent-soft);padding:1px 5px;border-radius:5px;color:var(--ink)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.code{background:var(--code);color:var(--code-ink);border-radius:12px;padding:12px 0;font:15px/1.7 var(--f-mono);overflow-x:auto}
+.code.small{font-size:13px;line-height:1.55}
+.code .ln{padding:0 14px;white-space:pre;transition:background .25s}
+.code .ln i{display:inline-block;width:26px;color:#5d6d88;font-style:normal}
+.code .ln.cur{background:#1f3c8f;box-shadow:inset 4px 0 0 var(--amber)}
+.code .ln.fnline{color:#d9c8ff}
+/* memory panel */
+.memwrap{position:relative;display:grid;gap:12px;min-width:0}
+.frame{border:2px solid var(--line);border-radius:12px;padding:10px 14px 12px;background:#fafbfd;display:grid;gap:10px;position:relative}
+.frame .fname{font:700 14px var(--f-mono);color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.frame.fn{border-color:var(--fn);background:var(--fn-soft)}
+.frame.fn .fname{color:var(--fn)}
+.frame.ghost{border-style:dashed;opacity:.55;background:transparent}
+.frame.ghost p{margin:0;font-size:14px;color:var(--muted)}
+.frame.pop{animation:popin .55s ease}
+.frame.leave{animation:fadeout .5s ease forwards}
+@keyframes popin{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+.blocks{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:flex-start}
+.ablk{display:grid;gap:4px}
+.aname{font:700 14px var(--f-mono)}
+.aname small{font:12px var(--f-body);color:var(--muted);font-weight:400;margin-left:6px}
+.lockbadge{font:600 12px var(--f-body);color:var(--fn);background:var(--paper);border:1.5px solid var(--fn);border-radius:999px;padding:1px 9px;margin-left:8px}
+.row1{display:flex;padding-left:2px}
+.cell{position:relative;border:2px solid var(--ink);margin-left:-2px;min-width:58px;background:var(--paper);display:grid;text-align:center;transition:background .3s}
+.cell b{font:700 20px var(--f-mono);padding:7px 6px}
+.cell i{font:12px var(--f-mono);font-style:normal;color:var(--muted);border-top:1px solid var(--line);padding:2px 4px}
+.cell .ad{position:absolute;top:-19px;left:-2px;font:600 11px var(--f-mono);color:var(--accent);white-space:nowrap}
+.withaddr{padding-top:18px}
+table.grid{border-collapse:collapse;width:auto}
+.ablk{justify-items:start}
+table.grid th{font:12px var(--f-mono);color:var(--muted);padding:2px 6px;font-weight:400}
+table.grid td{padding:0}
+table.grid .cell{margin:0;min-width:48px;border-width:2px}
+table.grid .cell b{font-size:17px;padding:6px 4px}
+table.grid tr.band th{color:var(--accent);font-weight:700}
+.cell.band{background:var(--accent-soft)}
+.cell.hi{background:var(--amber)}
+.cell.ok{background:var(--ok-soft)}
+.cell.acc{background:var(--amber);box-shadow:0 0 0 3px var(--fn)}
+.cell.rd{background:var(--fn-soft);box-shadow:0 0 0 3px var(--fn)}
+.cell.bad{background:var(--bad-soft);box-shadow:0 0 0 3px var(--bad);animation:shake .5s}
+.cell.chg b{animation:flash 1.1s ease}
+.cell .old{position:absolute;top:2px;right:4px;font:11px var(--f-mono);color:var(--muted);text-decoration:line-through}
+.cell .tagx{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font:700 12px var(--f-mono);background:var(--fn);color:#fff;border-radius:6px;padding:1px 7px;white-space:nowrap;z-index:5}
+.withaddr .cell .tagx{bottom:calc(100% + 22px)}
+@keyframes flash{0%{background:var(--amber);transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.strip{display:flex;flex-wrap:wrap;margin-top:6px}
+.strip span{display:grid;text-align:center;min-width:30px;border:1px solid var(--line);margin:0 -1px -1px 0;background:var(--paper)}
+.strip span b{font:700 12px var(--f-mono);padding:2px}
+.strip span i{font:9px var(--f-mono);color:var(--muted);font-style:normal}
+.strip span.band{background:var(--accent-soft)}
+.strip span.acc,.strip span.hi{background:var(--amber)}
+.strip span.skip{background:#e9ecf3}
+.stripcap{font-size:12px;color:var(--muted)}
+.params{display:flex;flex-wrap:wrap;gap:10px}
+.param{display:flex;align-items:stretch;border:2px solid var(--fn);border-radius:10px;background:var(--paper);overflow:hidden}
+.param .pn{font:700 15px var(--f-mono);background:var(--fn);color:#fff;padding:6px 10px;display:grid;place-items:center}
+.param .pv{font:600 15px var(--f-mono);padding:6px 12px;display:grid;place-items:center;min-width:46px;text-align:center;line-height:1.2}
+.param .pv small{display:block;font:600 11px var(--f-mono);color:var(--accent)}
+.param.addr .pv{color:var(--fn);font-family:var(--f-body);font-size:14px}
+.param.chg .pv{animation:flash 1.1s ease}
+.vars{display:flex;flex-wrap:wrap;gap:8px}
+.vchip{border:1px solid var(--line);border-radius:999px;padding:2px 11px;font:14px var(--f-mono);background:var(--paper)}
+.vchip b{color:var(--accent)}
+.vchip.chg{animation:flash 1.1s ease}
+.console{background:var(--code);border-radius:10px;padding:8px 14px}
+.console small{font:600 12px var(--f-body);color:#8fa0bd;letter-spacing:.06em;text-transform:uppercase}
+.console pre{margin:4px 0 0;color:#9ef0c6;font:15px/1.45 var(--f-mono);min-height:22px;white-space:pre;overflow-x:auto;tab-size:8}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:4}
+svg.links path{fill:none;stroke:var(--fn);stroke-width:3}
+svg.links path.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .8s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flychip{position:fixed;z-index:50;font:700 18px var(--f-mono);background:var(--amber);border:2px solid var(--ink);border-radius:8px;padding:4px 10px;transition:transform .85s cubic-bezier(.3,.7,.2,1),opacity .3s;pointer-events:none}
+.say{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:13px 16px;font-size:18px;line-height:1.45;min-height:74px}
+.say .no{flex:none;font:700 13px var(--f-mono);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin-top:2px;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ctl .grp{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px var(--f-body);border:1.5px solid var(--accent);color:var(--accent);background:var(--paper);border-radius:10px;padding:8px 16px;cursor:pointer}
+button.primary{background:var(--accent);color:#fff}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted)}
+footer.nav{display:flex;justify-content:center;align-items:center;gap:14px;padding:16px 20px 22px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots button{width:30px;height:30px;padding:0;border-radius:50%;font:600 12px var(--f-mono);border-color:var(--line);color:var(--muted)}
+.dots button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* static slides */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--bg);display:grid;gap:10px;align-content:start}
+.card h3{margin:0;font-size:21px}
+.card p{margin:0;font-size:17px;line-height:1.45;color:var(--muted)}
+.card pre{margin:0;background:var(--code);color:var(--code-ink);border-radius:10px;padding:10px 14px;font:15px/1.6 var(--f-mono);overflow-x:auto}
+.card.fncard{border-color:var(--fn);background:var(--fn-soft)}
+.big{font:700 40px var(--f-mono);color:var(--ink)}
+.big small{font:600 16px var(--f-body);color:var(--muted);display:block}
+table.sum{border-collapse:collapse;width:100%;font-size:17px}
+table.sum th{text-align:left;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px}
+table.sum td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+table.sum td:first-child{font-weight:700}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+.cover{display:grid;gap:20px;padding:26px 0 8px}
+.cover h1{font-size:52px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:15px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:26px;height:18px;border-radius:4px;display:inline-block;border:2px solid var(--ink)}
+.note{border-left:4px solid var(--amber);background:var(--amber-soft);padding:10px 14px;border-radius:0 10px 10px 0;font-size:16px;line-height:1.45}
+@media (max-width:980px){
+  .body{grid-template-columns:1fr}
+  h1{font-size:27px}.cover h1{font-size:36px}
+  .idea,.say{font-size:16px}
+  .slide{padding:18px 16px}
+  header.top{padding:12px 16px}
+  .cell{min-width:46px}.cell b{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- memory model: boxes, structures, arrays, pointers ---- */
+:root{--ptr:#d63b3b;--ptr-soft:#fde2e2;--st:#0e7490;--st-soft:#e0f4f8}
+.items{display:flex;flex-wrap:wrap;gap:30px 22px;align-items:flex-end;padding-top:4px}
+.box{position:relative;display:grid;justify-items:center;gap:3px;min-width:58px}
+.box .bv{border:2px solid var(--ink);background:var(--paper);min-width:58px;min-height:40px;padding:6px 10px;font:700 18px var(--f-mono);display:grid;place-items:center;transition:background .3s;white-space:nowrap}
+.box .bn{font:600 13px var(--f-mono);color:var(--ink)}
+.box .bn small{font:12px var(--f-body);color:var(--muted);margin-left:4px}
+.box .ad,.sbox .ad,.cell2 .ad{font:600 11px var(--f-mono);color:var(--accent);position:absolute;top:-17px;left:0;white-space:nowrap}
+.box.ptr .bv{border-color:var(--ptr);background:var(--ptr-soft);color:var(--ptr)}
+.box.ptr .bn{color:var(--ptr)}
+.box.ref .bv{border-style:dashed;border-color:var(--fn);background:var(--fn-soft);color:var(--fn);font-size:14px}
+.box.ref .bn{color:var(--fn)}
+.box .old,.cell2 .old{position:absolute;top:-1px;right:2px;font:11px var(--f-mono);color:var(--muted);text-decoration:line-through;z-index:2}
+.box.chg .bv,.cell2.chg b{animation:flash 1.1s ease}
+.hi>.bv,.cell2.hi b{background:var(--amber)!important}
+.ok>.bv,.cell2.ok b{background:var(--ok-soft)!important}
+.bad>.bv,.cell2.bad b{background:var(--bad-soft)!important;box-shadow:0 0 0 3px var(--bad);animation:shake .5s}
+.acc>.bv,.cell2.acc b{background:var(--amber)!important;box-shadow:0 0 0 3px var(--fn)}
+.sbox{position:relative;border:2px solid var(--st);border-radius:10px;background:var(--st-soft);padding:6px 10px 10px;display:grid;gap:8px;transition:box-shadow .3s}
+.sbox>.shd{font:700 14px var(--f-mono);color:var(--st);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sbox>.shd small{font:12px var(--f-body);color:var(--muted);font-weight:400}
+.sbox>.sf{display:flex;flex-wrap:wrap;gap:26px 14px;align-items:flex-end;padding-top:14px}
+.sbox .sbox{background:#f3fbfd}
+.sbox.hi{box-shadow:0 0 0 4px var(--amber)}
+.sbox.acc{box-shadow:0 0 0 4px var(--fn)}
+.sbox.ok{box-shadow:0 0 0 4px var(--ok)}
+.sbox.bad{box-shadow:0 0 0 4px var(--bad)}
+.sbox.ghostst{border-style:dashed;opacity:.6;background:transparent}
+.sbox.chg{animation:popin .55s ease}
+.abox{position:relative;display:grid;gap:4px}
+.abox>.an{font:600 13px var(--f-mono)}
+.abox>.an small{font:12px var(--f-body);color:var(--muted);margin-left:4px}
+.arow{display:flex;padding-left:2px}
+.cell2{position:relative;border:2px solid var(--ink);margin-left:-2px;min-width:40px;background:var(--paper);display:grid;text-align:center}
+.cell2 b{font:700 15px var(--f-mono);padding:5px 4px;transition:background .3s}
+.cell2 i{font:11px var(--f-mono);font-style:normal;color:var(--muted);border-top:1px solid var(--line);padding:1px 3px}
+.cell2.more{border-style:dashed;color:var(--muted)}
+.arow.withaddr{padding-top:16px}
+.acol{display:grid;gap:8px}
+.acol>.arec{display:flex;gap:8px;align-items:center}
+.acol>.arec>.ri{font:700 13px var(--f-mono);color:var(--st);min-width:34px}
+.acol .sbox>.shd{display:none}
+.acol .sbox>.sf{padding-top:12px}
+.tagb{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font:700 12px var(--f-mono);background:var(--amber);color:var(--ink);border:1.5px solid var(--ink);border-radius:12px;padding:2px 9px;white-space:nowrap;z-index:6;animation:popin .4s ease}
+.tagb::after{content:"";position:absolute;left:50%;top:100%;border:6px solid transparent;border-top-color:var(--ink);transform:translateX(-50%)}
+.tagb.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.tagb.bad::after{border-top-color:var(--bad)}
+.box .tagb{bottom:calc(100% + 18px)}
+.sbox>.tagb{bottom:calc(100% + 4px)}
+svg.links path.p{stroke:var(--ptr);stroke-width:2.5}
+svg.links path.r{stroke:var(--fn);stroke-width:2.5;stroke-dasharray:6 5}
+svg.links path.r.draw{stroke-dasharray:var(--len)}
+.frame.fn .fname{color:var(--fn)}
+.frame .items:empty::after{content:"(nothing yet)";font:13px var(--f-body);color:var(--muted)}
+.console pre b{color:#ffd45c;font-weight:700}
+.idea code,.say code,.note code,.card code,td code{white-space:nowrap}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cmp .card h3{font-size:18px}
+pre.snip{margin:0;background:var(--code);color:var(--code-ink);border-radius:10px;padding:10px 14px;font:15px/1.6 var(--f-mono);overflow-x:auto}
+.ok-t{color:var(--ok);font-weight:700}.bad-t{color:var(--bad);font-weight:700}
+@media (max-width:980px){.box .bv{font-size:15px;min-width:46px}.items{gap:26px 14px}}
+.code{max-height:72vh;overflow:auto}
+.sbox.ghostst>.sf .bv{border-style:dashed;color:var(--muted)}
+.pic{display:flex;flex-wrap:wrap;gap:26px 20px;align-items:flex-end;padding:18px 4px 4px}
+.abox.acc>.arow,.abox.acc>.acol{box-shadow:0 0 0 3px var(--fn);border-radius:4px}
+.abox.hi>.arow,.abox.hi>.acol{box-shadow:0 0 0 3px var(--amber);border-radius:4px}
+.abox.ok>.arow,.abox.ok>.acol{box-shadow:0 0 0 3px var(--ok);border-radius:4px}
+.abox>.tagb{bottom:calc(100% - 4px)}
+.memwrap>*{min-width:0}
+.items>*,.sf>*,.abox,.sbox,.acol,.arec{min-width:0;max-width:100%}
+.acol>.arec>.sbox{flex:1}
+.console pre{overflow-x:auto}
+.frame{min-width:0;overflow:visible}
+.items{padding-top:20px}
+.frame .fname{position:relative;z-index:1}
+svg.links marker path{stroke:none}
+svg.links #ahp path{fill:var(--ptr)}
+svg.links #ahr path{fill:var(--fn)}
+.arow.withaddr .cell2 .tagb{bottom:calc(100% + 18px)}
+.frame{padding-bottom:40px}
+.box .tagb{bottom:calc(100% + 4px)}
+.box:has(>.ad) .tagb{bottom:calc(100% + 18px)}
+.sbox>.sf{padding-top:24px}
+.abox>.an + .arow.withaddr{margin-top:22px}
+.abox>.an + .arow:not(.withaddr){margin-top:20px}
+.cmp{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.arow{flex-wrap:wrap}.arow .cell2{margin-bottom:-2px}
+@media (max-width:700px){
+  .memwrap{overflow-x:auto;padding-bottom:6px}
+  table.sum{display:block;overflow-x:auto;font-size:15px}
+  .box .bn small,.abox>.an small{display:block;margin-left:0}
+  .box .bn{text-align:center}
+  .sbox>.sf{gap:24px 10px}
+  .cards{grid-template-columns:1fr}
+}
+.say>span:last-child{min-width:0;overflow-wrap:anywhere}
+@media (max-width:700px){.idea code,.say code,.note code,.card code,td code{white-space:normal}}
+
+</style>
+</head>
+<body>
+<header class="top"><span><b>BITP 1113</b> · Lecture 12 · Structured Data · Part 1</span><span id="count"></span></header>
+<main><article class="slide" id="slide" aria-live="polite"></article></main>
+<footer class="nav">
+  <button id="prevSlide" aria-label="Previous slide">← Slide</button>
+  <div class="dots" id="dots"></div>
+  <button id="nextSlide" aria-label="Next slide">Slide →</button>
+</footer>
+<script>
+/* ===================== Memory items ===================== */
+// V: plain variable · P: pointer · R: reference (alias) · S: structure · A: array (of values or of structures)
+const V = (name, type, val = "?", addr) => ({k: "v", name, type, val, addr});
+const P = (name, type, to = null, addr) => ({k: "v", ptr: true, name, type, val: "?", addr, to});
+const R = (name, type, to) => ({k: "r", name, type, to});
+const S = (name, type, fields, addr) => ({k: "s", name, type, fields, addr});
+// A(name, type, values or items, {base, size, show, cap})
+function A(name, type, vals, o = {}){
+  const elems = vals.map((v, i) => (v && typeof v === "object") ? {...v, name: `[${i}]`} :
+    {k: "v", name: `[${i}]`, type, val: v, addr: o.base != null ? o.base + i * (o.size || 4) : undefined});
+  return {k: "a", name, type, elems, show: o.show, cap: o.cap, hex: o.hex};
+}
+const chars = (str, n) => Array.from({length: n}, (_, i) => i < str.length ? `'${str[i]}'` : (i === str.length ? "'\\0'" : "?"));
+// line number of the first code line (at or after line `from`) that contains `frag`
+function ln(code, frag, from = 1){ const i = code.findIndex((t, k) => k + 1 >= from && t.includes(frag)); if (i < 0) throw new Error("line not found: " + frag); return i + 1; }
+const clone = o => JSON.parse(JSON.stringify(o));
+
+function walk(items, prefix, fn){
+  items.forEach(it => {
+    const path = prefix === null ? it.name : (it.name.startsWith("[") ? prefix + it.name : prefix + "." + it.name);
+    fn(it, path);
+    if (it.k === "s") walk(it.fields, path, fn);
+    if (it.k === "a") walk(it.elems, path, fn);
+  });
+}
+function index(frames){
+  const m = {};
+  frames.forEach(f => walk(f.items, null, (it, p) => { m[p] = it; }));
+  return m;
+}
+const fmtAddr = a => typeof a === "number" ? (a > 99999 ? a.toString(16).toUpperCase().padStart(8, "0") : String(a)) : a;
+
+/* ===================== Step builder ===================== */
+function Sim(){
+  const s = {frames: [{id: "main", title: "main()", items: []}], out: "", steps: []};
+  const frame = id => s.frames.find(f => f.id === id);
+  s.add = (item, fid = "main") => { frame(fid).items.push(item); return s; };
+  s.drop = (name, fid = "main") => { const f = frame(fid); f.items = f.items.filter(i => i.name !== name); };
+  s.call = (title, items = [], id = "fn") => { s.frames.push({id, title, items, fn: true}); };
+  s.ret = (id = "fn") => { s.frames = s.frames.filter(f => f.id !== id); };
+  s.find = path => { const it = index(s.frames)[path]; if (!it) throw new Error("no item " + path); return it; };
+  s.set = (path, val) => { s.find(path).val = val; return s; };
+  s.get = path => s.find(path).val;
+  s.point = (path, to) => {
+    const p = s.find(path); p.to = to;
+    if (to == null){ p.val = "?"; return s; }
+    const t = s.find(to); p.val = t.addr != null ? fmtAddr(t.addr) : "&" + to; return s;
+  };
+  s.copyStruct = (from, to) => { const a = s.find(from), b = s.find(to);
+    const cp = (x, y) => { if (x.k === "v") y.val = x.val; (x.fields || x.elems || []).forEach((c, i) => cp(c, (y.fields || y.elems)[i])); }; cp(a, b); };
+  s.snap = (line, say, o = {}) => {
+    s.steps.push({line, say, frames: clone(s.frames), out: s.out,
+      hi: o.hi || [], ok: o.ok || [], bad: o.bad || [], acc: o.acc || [], fly: o.fly || [], tags: o.tags || [], noArrows: o.noArrows || []});
+  };
+  return s;
+}
+
+/* ===================== Rendering ===================== */
+const NOST = {hi: [], ok: [], bad: [], acc: [], tags: []};
+const pic = items => `<div class="pic">${items.map(it => itemHTML(it, it.name, NOST, null, false)).join("")}</div>`;
+const fl = (from, to, text) => ({from, to, text});
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let cur = 0, step = 0, timer = null;
+
+function cls(st, path){
+  const c = [];
+  if (st.hi.includes(path)) c.push("hi");
+  if (st.ok.includes(path)) c.push("ok");
+  if (st.bad.includes(path)) c.push("bad");
+  if (st.acc.some(a => a[0] === path)) c.push("acc");
+  return c.join(" ");
+}
+function tagOf(st, path){
+  const t = st.acc.find(a => a[0] === path && a[1]) || st.tags.find(a => a[0] === path);
+  if (!t) return "";
+  return `<span class="tagb${t[2] === "bad" ? " bad" : ""}">${esc(t[1])}</span>`;
+}
+function itemHTML(it, path, st, prevIx, inArray){
+  const old = prevIx && prevIx[path];
+  if (it.k === "v"){
+    const changed = old && old.val !== it.val;
+    const addr = it.addr != null ? `<span class="ad">${esc(fmtAddr(it.addr))}</span>` : "";
+    if (inArray) return `<div class="cell2 ${cls(st, path)}${changed ? " chg" : ""}" data-path="${esc(path)}">${addr}${changed && old.val !== "?" ? `<span class="old">${esc(old.val)}</span>` : ""}<b>${esc(it.val)}</b><i>${esc(it.name)}</i>${tagOf(st, path)}</div>`;
+    return `<div class="box${it.ptr ? " ptr" : ""} ${cls(st, path)}${changed ? " chg" : ""}" data-path="${esc(path)}">${addr}${changed && old.val !== "?" ? `<span class="old">${esc(old.val)}</span>` : ""}<div class="bv">${esc(it.val)}</div><div class="bn">${esc(it.name)}<small>${esc(it.type)}</small></div>${tagOf(st, path)}</div>`;
+  }
+  if (it.k === "r")
+    return `<div class="box ref ${cls(st, path)}" data-path="${esc(path)}"><div class="bv">another name for ${esc(it.to)}</div><div class="bn">${esc(it.name)}<small>${esc(it.type)}</small></div>${tagOf(st, path)}</div>`;
+  if (it.k === "s"){
+    const isNew = prevIx && !old;
+    const addr = it.addr != null ? `<span class="ad">${esc(fmtAddr(it.addr))}</span>` : "";
+    return `<div class="sbox ${cls(st, path)}${it.ghost ? " ghostst" : ""}${isNew ? " chg" : ""}" data-path="${esc(path)}">${addr}<div class="shd">${esc(it.name)}<small>${esc(it.type)}</small></div><div class="sf">${it.fields.map(f => itemHTML(f, path + "." + f.name, st, prevIx, false)).join("")}</div>${tagOf(st, path)}</div>`;
+  }
+  if (it.k === "a"){
+    const isStructs = it.elems[0] && it.elems[0].k === "s";
+    const head = `<div class="an">${esc(it.name)}<small>${esc(it.type)} ${esc(it.name)}[${it.cap || it.elems.length}]</small></div>`;
+    if (isStructs)
+      return `<div class="abox ${cls(st, path)}" data-path="${esc(path)}">${head}<div class="acol">${it.elems.map(e => `<div class="arec"><span class="ri">[${e.name.slice(1, -1)}]</span>${itemHTML(e, path + e.name, st, prevIx, false)}</div>`).join("")}</div>${tagOf(st, path)}</div>`;
+    const n = it.show || it.elems.length;
+    const cells = it.elems.slice(0, n).map(e => itemHTML(e, path + e.name, st, prevIx, true)).join("");
+    const more = n < (it.cap || it.elems.length) ? `<div class="cell2 more"><b>…</b><i>[${(it.cap || it.elems.length) - 1}]</i></div>` : "";
+    const withAddr = it.elems[0] && it.elems[0].addr != null;
+    return `<div class="abox ${cls(st, path)}" data-path="${esc(path)}">${head}<div class="arow${withAddr ? " withaddr" : ""}">${cells}${more}</div>${tagOf(st, path)}</div>`;
+  }
+  return "";
+}
+
+function drawSlide(){
+  stopPlay(); document.querySelectorAll(".flychip").forEach(c => c.remove());
+  const sl = SLIDES[cur], el = $("#slide");
+  $("#count").textContent = `${cur + 1} / ${SLIDES.length}`;
+  document.querySelectorAll("#dots button").forEach((b, i) => b.classList.toggle("on", i === cur));
+  $("#prevSlide").disabled = cur === 0; $("#nextSlide").disabled = cur === SLIDES.length - 1;
+  history.replaceState(null, "", "#" + (cur + 1));
+  if (sl.type === "cover"){ el.innerHTML = COVER; return; }
+  if (sl.type === "static"){ el.innerHTML = `<p class="kicker">${sl.kicker}</p><h1>${sl.title}</h1>${sl.html}`; return; }
+  el.innerHTML = `<div><p class="kicker">${sl.kicker}</p><h1>${sl.title}</h1></div>${sl.idea ? `<p class="idea">${sl.idea}</p>` : ""}
+    <div class="body"><div class="code${sl.small ? " small" : ""}" id="code">${sl.code.map((t, i) => `<div class="ln${sl.fnFrom && i + 1 >= sl.fnFrom ? " fnline" : ""}"><i>${i + 1}</i>${esc(t) || " "}</div>`).join("")}</div>
+    <div class="memwrap" id="mem"></div></div>
+    <div class="say" id="say"></div>
+    <div class="ctl"><div class="grp"><button id="back">◀ Back</button><button class="primary" id="next">Next ▶</button><button id="play">▶ Play</button><button id="restart">⟲ Restart</button></div>
+      <span class="hint">→ next · ← back · P play</span></div>`;
+  $("#back").onclick = () => go(-1); $("#next").onclick = () => go(1);
+  $("#play").onclick = togglePlay; $("#restart").onclick = () => { step = 0; drawStep(false); };
+  drawStep(false);
+}
+
+function drawStep(animate){
+  document.querySelectorAll(".flychip").forEach(c => c.remove());
+  const sl = SLIDES[cur], st = sl.steps[step], prev = step > 0 ? sl.steps[step - 1] : null, mem = $("#mem");
+  const prevIx = animate && prev ? index(prev.frames) : null;
+  const frames = st.frames.map(f => {
+    const isNew = animate && prev && !prev.frames.some(g => g.id === f.id);
+    return `<div class="frame${f.fn ? " fn" : ""}${isNew ? " pop" : ""}" data-frame="${f.id}"><div class="fname">${esc(f.title)}</div><div class="items">${f.items.map(it => itemHTML(it, it.name, st, prevIx, false)).join("")}</div></div>`;
+  }).join("");
+  const hasFnSlot = sl.fnFrom && !st.frames.some(f => f.fn);
+  mem.innerHTML = `${frames}${hasFnSlot ? `<div class="frame ghost"><div class="fname">function</div><p>not running</p></div>` : ""}
+    <div class="console"><small>Console</small><pre id="con">${conHTML(st.out)}</pre></div>
+    <svg class="links" id="links"><defs>
+      <marker id="ahp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d63b3b"/></marker>
+      <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a3fd1"/></marker></defs></svg>`;
+  document.querySelectorAll("#code .ln").forEach((l, i) => l.classList.toggle("cur", i + 1 === st.line));
+  const cl = $("#code .ln.cur"); if (cl) { const c = $("#code"); const top = cl.offsetTop - c.clientHeight / 2; if (c.scrollHeight > c.clientHeight) c.scrollTo({top, behavior: animate ? "smooth" : "auto"}); }
+  drawLinks(st, prev, animate);
+  if (animate) st.fly.forEach(f => fly(f));
+  $("#say").innerHTML = `<span class="no">${step + 1} / ${sl.steps.length}</span><span>${st.say}</span>`;
+  $("#back").disabled = step === 0 && cur === 0;
+  $("#next").textContent = step === sl.steps.length - 1 ? "Next slide ▶" : "Next ▶";
+  $("#next").disabled = step === sl.steps.length - 1 && cur === SLIDES.length - 1;
+}
+// console text: input typed by the user is written as {{...}} and shown in bold
+const conHTML = out => out ? esc(out).replace(/\{\{([^}]*)\}\}/g, "<b>$1</b>") : " ";
+
+function drawLinks(st, prev, animate){
+  const svg = $("#links"), mem = $("#mem"); if (!svg) return;
+  const M = mem.getBoundingClientRect(), ix = index(st.frames), pix = prev ? index(prev.frames) : {};
+  let k = 0;
+  Object.entries(ix).forEach(([path, it]) => {
+    if (!((it.ptr && it.to) || it.k === "r") || st.noArrows.includes(path)) return;
+    const fromEl = mem.querySelector(`[data-path="${CSS.escape(path)}"]`), toEl = mem.querySelector(`[data-path="${CSS.escape(it.to)}"]`);
+    if (!fromEl || !toEl) return;
+    const fr = fromEl.getBoundingClientRect(), tr = toEl.getBoundingClientRect(), fv = (fromEl.querySelector(":scope > .bv") || fromEl).getBoundingClientRect();
+    const F = {x: fr.left - M.left + fr.width / 2, top: fv.top - M.top, bot: fr.bottom - M.top}, T = {x: tr.left - M.left + tr.width / 2, top: tr.top - M.top, bot: tr.bottom - M.top};
+    let d; const off = (k % 3) * 10; k++;
+    if (Math.abs(F.bot - T.bot) < 40){                     // same row: U-shaped curve underneath
+      const yb = Math.max(F.bot, T.bot) + 22 + off;
+      d = `M${F.x},${F.bot} C${F.x},${yb} ${T.x},${yb} ${T.x},${T.bot + 7}`;
+    } else if (F.top > T.bot){                             // pointer below its target
+      const mid = (F.top + T.bot) / 2;
+      d = `M${F.x},${F.top} C${F.x},${mid} ${T.x},${mid} ${T.x},${T.bot + 7}`;
+    } else {                                               // pointer above its target
+      const mid = (F.bot + T.top) / 2;
+      d = `M${F.x},${F.bot} C${F.x},${mid} ${T.x},${mid} ${T.x},${T.top - 7}`;
+    }
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", d); p.setAttribute("class", it.k === "r" ? "r" : "p"); p.setAttribute("marker-end", it.k === "r" ? "url(#ahr)" : "url(#ahp)");
+    svg.appendChild(p);
+    const was = pix[path];
+    if (animate && (!was || was.to !== it.to)){ const len = p.getTotalLength(); p.style.setProperty("--len", len); p.classList.add("draw"); }
+  });
+}
+function rectOf(spec){
+  const mem = $("#mem");
+  if (spec === "code") return document.querySelector("#code .ln.cur") || $("#code");
+  if (spec === "console") return $("#con");
+  const el = mem.querySelector(`[data-path="${CSS.escape(spec)}"]`); if (!el) return null;
+  return el.querySelector(":scope > .bv") || el.querySelector(":scope > b") || el;
+}
+function fly(f){
+  const a = rectOf(f.from), b = rectOf(f.to); if (!a || !b) return;
+  const Ar = a.getBoundingClientRect(), Br = b.getBoundingClientRect();
+  const chip = document.createElement("div"); chip.className = "flychip"; chip.textContent = f.text; document.body.appendChild(chip);
+  const w = chip.offsetWidth, h = chip.offsetHeight;
+  chip.style.left = "0px"; chip.style.top = "0px";
+  chip.style.transform = `translate(${Ar.left + Ar.width / 2 - w / 2}px, ${Ar.top + Ar.height / 2 - h / 2}px)`;
+  chip.getBoundingClientRect();
+  chip.style.transform = `translate(${Br.left + Br.width / 2 - w / 2}px, ${Br.top + Br.height / 2 - h / 2}px)`;
+  setTimeout(() => { chip.style.opacity = "0"; }, 900); setTimeout(() => chip.remove(), 1300);
+}
+function go(d){
+  const sl = SLIDES[cur];
+  if (!sl.steps) return changeSlide(d, d > 0 ? 0 : -1);
+  if (d > 0){ if (step < sl.steps.length - 1){ step++; drawStep(true); } else changeSlide(1, 0); }
+  else { if (step > 0){ step--; drawStep(false); } else changeSlide(-1, -1); }
+}
+function changeSlide(d, at){
+  const n = cur + d; if (n < 0 || n >= SLIDES.length) return;
+  cur = n; const s = SLIDES[cur].steps; step = s ? (at === -1 ? s.length - 1 : 0) : 0; drawSlide();
+}
+function stopPlay(){ clearInterval(timer); timer = null; const b = $("#play"); if (b) b.textContent = "▶ Play"; }
+function togglePlay(){
+  if (timer) return stopPlay();
+  const sl = SLIDES[cur]; if (!sl.steps) return;
+  if (step === sl.steps.length - 1){ step = 0; drawStep(false); }
+  $("#play").textContent = "❚❚ Pause";
+  timer = setInterval(() => { if (step >= SLIDES[cur].steps.length - 1) return stopPlay(); step++; drawStep(true); }, 2600);
+}
+function start(){
+  SLIDES.forEach(sl => { if (sl.build) sl.steps = sl.build(); });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
+    if (["ArrowRight", " ", "PageDown"].includes(e.key)){ e.preventDefault(); stopPlay(); go(1); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)){ e.preventDefault(); stopPlay(); go(-1); }
+    else if (e.key === "p" || e.key === "P") togglePlay();
+    else if (e.key === "f" || e.key === "F"){ if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+    else if (e.key === "Home"){ cur = 0; step = 0; drawSlide(); }
+  });
+  $("#dots").innerHTML = SLIDES.map((_, i) => `<button aria-label="Slide ${i + 1}">${i + 1}</button>`).join("");
+  document.querySelectorAll("#dots button").forEach((b, i) => b.onclick = () => { cur = i; step = 0; drawSlide(); });
+  $("#prevSlide").onclick = () => changeSlide(-1, 0); $("#nextSlide").onclick = () => changeSlide(1, 0);
+  let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if (SLIDES[cur].steps) drawStep(false); }, 150); });
+  const h = parseInt(location.hash.slice(1)); if (h >= 1 && h <= SLIDES.length) cur = h - 1;
+  drawSlide();
+}
+
+const PART = 1;
+/* ===================== Lecture 12: Structured data ===================== */
+const COVER = `<div class="cover"><p class="kicker">BITP 1113 · Lecture ${PART === 1 ? 12 : 13} · Structured Data · Part ${PART} of 2</p><h1>${PART === 1 ? "Structures,<br>step by step" : "Arrays, structures<br>and functions"}</h1>
+  <p class="idea">${PART === 1 ? "Watch the memory as each line of the slide examples runs: a structure groups related fields under one name, and the <b>dot operator</b> reaches each field." : "Continuing from Lecture 12: structures that contain arrays, arrays of structures, and structures passed to and returned from functions."} Press <b>Next</b> (or →) to run one step; at the last step, → goes to the next slide.</p>
+  <div class="legend"><span><i style="background:var(--st-soft);border-color:var(--st)"></i>a structure variable</span><span><i style="background:var(--paper)"></i>a field (member)</span><span><i style="background:var(--amber)"></i>the field being used</span><span><i style="background:var(--fn-soft);border-color:var(--fn)"></i>a function</span><span><i style="background:var(--fn-soft);border-color:var(--fn);border-style:dashed"></i>a reference (another name)</span></div>
+  <p class="hint">Keys: → or Space next · ← back · P play/pause · F full screen</p></div>`;
+
+const fraction = S("fraction", "FRACTION", [V("numerator", "int", "5"), V("denominator", "int", "7")]);
+const studentPic = S("student", "STUDENT", [V("id", "int", "1234"), A("name", "char", chars("FATIMAH", 8)), V("gradePoints", "float", "3.7")]);
+
+const ALL_SLIDES = [
+  {type: "cover"},
+
+  {type: "static", kicker: "Concept", title: "Array or structure?",
+   html: `<div class="cmp">
+     <div class="card"><h3>Array: every element has the <u>same</u> type</h3><p>One name, many elements, reached by a subscript.</p>${pic([A("marks", "int", ["78", "65", "90", "82"])])}<pre class="snip">marks[2] = 90;</pre></div>
+     <div class="card"><h3>Structure: fields may have <u>different</u> types</h3><p>One name for a group of related fields (members), reached by the <b>dot operator</b>.</p>${pic([fraction, studentPic])}<pre class="snip">student.gradePoints = 3.7;</pre></div></div>
+     <p class="note">The <b>fraction</b> example has two fields, both <code>int</code>. The <b>student</b> example has three fields: an <code>int</code>, a <code>char</code> array and a <code>float</code>.</p>`},
+
+  {kicker: "Declaration", title: "Declaring a structure type and a variable",
+   idea: "<code>struct STUDENT { … };</code> only describes a new <b>type</b>. Memory is reserved when a <b>variable</b> of that type is declared.",
+   code: ["struct STUDENT", "{", "    int studentID;", "    char name[30];", "    short yearInSchool;", "    double gpa;", "};             // the ; is required", "", "int main()", "{", "    STUDENT bill;          // or: struct STUDENT bill;", "    bill.studentID = 1234;", "    cin >> bill.name;", "    bill.yearInSchool = 2;", "    bill.gpa = 3.75;", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.frames.unshift({id: "types", title: "Type design only (no memory yet)", items: []});
+     const T = S("STUDENT", "struct type", [], undefined); T.ghost = true; s.add(T, "types");
+     s.snap(at("struct STUDENT"), "<code>struct STUDENT</code> starts the design of a new type called <b>STUDENT</b>.", {hi: ["STUDENT"]});
+     [["int studentID", V("studentID", "int", "")], ["char name[30]", V("name", "char[30]", "")], ["short yearInSchool", V("yearInSchool", "short", "")], ["double gpa", V("gpa", "double", "")]].forEach(([f, it]) => {
+       T.fields.push(it); s.snap(at(f), `Field <code>${f};</code> is added to the design. Each field (member) has its own type.`, {hi: ["STUDENT." + it.name]});
+     });
+     s.snap(at("};"), "The closing <code>};</code> ends the type. <b>Nothing is stored yet</b>: STUDENT is like a blank form, not a filled-in one.");
+     s.add(S("bill", "STUDENT", [V("studentID", "int"), V("name", "char[30]"), V("yearInSchool", "short"), V("gpa", "double")]));
+     s.snap(at("STUDENT bill"), "<code>STUDENT bill;</code> creates a variable. Now memory is reserved: one box for each field, with unknown values (<b>?</b>).", {acc: [["bill", "bill"]], fly: [fl("STUDENT", "bill", "STUDENT")]});
+     s.set("bill.studentID", "1234");
+     s.snap(at("bill.studentID"), "The <b>dot operator</b> picks one field: <code>bill.studentID</code> is an <code>int</code> variable inside bill.", {acc: [["bill.studentID", "bill.studentID"]], fly: [fl("code", "bill.studentID", "1234")]});
+     s.out = "{{Bill}}\n"; s.set("bill.name", '"Bill"');
+     s.snap(at("cin >> bill.name"), "Each field is used like an ordinary variable, so it can be read with <code>cin</code>. The user types <b>Bill</b>.", {acc: [["bill.name", "bill.name"]], fly: [fl("console", "bill.name", "Bill")]});
+     s.set("bill.yearInSchool", "2");
+     s.snap(at("bill.yearInSchool"), "<code>bill.yearInSchool</code> gets 2.", {acc: [["bill.yearInSchool", "bill.yearInSchool"]], fly: [fl("code", "bill.yearInSchool", "2")]});
+     s.set("bill.gpa", "3.75");
+     s.snap(at("bill.gpa"), "<code>bill.gpa</code> gets 3.75. All four fields of <b>bill</b> now hold values, kept together under one name.", {acc: [["bill.gpa", "bill.gpa"]], ok: ["bill"], fly: [fl("code", "bill.gpa", "3.75")]});
+     return s.steps; }},
+
+  {kicker: "Initialization", title: "Initializing a structure",
+   idea: "Like an array: values in <b>braces</b>, separated by commas, in the <b>same order and types</b> as the fields. Fields without a value are filled with zero.",
+   code: ["struct SAMPLE", "{", "    int x;", "    int y;", "    float t;", "    char u;", "};", "", "SAMPLE sam1 = { 2, 5, 3.2, 'A' };", "SAMPLE sam2 = { 7, 3 };"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.snap(at("struct SAMPLE"), "SAMPLE has four fields: x, y (int), t (float) and u (char).");
+     s.add(S("sam1", "SAMPLE", [V("x", "int"), V("y", "int"), V("t", "float"), V("u", "char")]));
+     s.snap(at("sam1"), "<code>sam1</code> is created with four fields. The values in braces go to the fields <b>in order</b>.", {acc: [["sam1", "sam1"]]});
+     [["x", "2"], ["y", "5"], ["t", "3.2"], ["u", "'A'"]].forEach(([f, v], i) => {
+       s.set("sam1." + f, v);
+       s.snap(at("sam1"), `Value ${i + 1} (<code>${v}</code>) goes to field ${i + 1}, <code>${f}</code>.`, {acc: [["sam1." + f, "sam1." + f]], fly: [fl("code", "sam1." + f, v)]});
+     });
+     s.add(S("sam2", "SAMPLE", [V("x", "int"), V("y", "int"), V("t", "float"), V("u", "char")]));
+     s.set("sam2.x", "7"); s.set("sam2.y", "3");
+     s.snap(at("sam2"), "<code>sam2</code> has only two values: 7 goes to x and 3 goes to y.", {acc: [["sam2.x", ""], ["sam2.y", ""]], fly: [fl("code", "sam2.x", "7"), fl("code", "sam2.y", "3")]});
+     s.set("sam2.t", "0.0"); s.set("sam2.u", "'\\0'");
+     s.snap(at("sam2"), "The fields with no value are filled automatically: <code>t</code> with float zero <b>0.0</b> and <code>u</code> with the null character <b>'\\0'</b>.", {tags: [["sam2.t", "filled with float zero"], ["sam2.u", "filled with null ('\\0')"]], ok: ["sam2.t", "sam2.u"]});
+     return s.steps; }},
+
+  {kicker: "Dot operator", title: "Reading into and displaying fields",
+   idea: "<code>structVariable.field</code> is an ordinary variable, so <code>cin</code> and <code>cout</code> work on <b>one field at a time</b>. Suppose the user enters <b>7 3 0 R</b>.",
+   code: ["SAMPLE sam2;", "", "cin >> sam2.x >> sam2.y >> sam2.t >> sam2.u;", "", "cout << sam2.x << \" \" << sam2.y << \" \"", "     << sam2.t << \" \" << sam2.u << endl;"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.add(S("sam2", "SAMPLE", [V("x", "int"), V("y", "int"), V("t", "float"), V("u", "char")]));
+     s.snap(at("SAMPLE sam2"), "<code>sam2</code> is declared without values.");
+     s.out = "{{7 3 0 R}}\n";
+     s.snap(at("cin >>"), "The user types <b>7 3 0 R</b> and presses Enter. cin takes the values one by one, left to right.");
+     [["x", "7"], ["y", "3"], ["t", "0"], ["u", "'R'"]].forEach(([f, v]) => {
+       s.set("sam2." + f, v);
+       s.snap(at("cin >>"), `<code>>> sam2.${f}</code> stores <b>${v}</b> in field ${f}.`, {acc: [["sam2." + f, "sam2." + f]], fly: [fl("console", "sam2." + f, v.replace(/'/g, ""))]});
+     });
+     s.out += "7 3 0 R\n";
+     s.snap(at("cout <<"), "To display a structure, display <b>each field</b> with the dot operator. (<code>cout << sam2;</code> does not compile.)", {hi: ["sam2.x", "sam2.y", "sam2.t", "sam2.u"]});
+     return s.steps; }},
+
+  {kicker: "Structure operation", title: "Assignment copies the whole structure",
+   idea: "Assignment is the <b>only</b> operation allowed on a whole structure, and only between structures of the <b>same type</b>. Display and comparison must be done field by field.",
+   code: ["SAMPLE sam1 = { 2, 5, 3.2, 'A' };", "SAMPLE sam2 = { 7, 3, 0.0, 'R' };", "", "sam2 = sam1;             // OK: copies every field", "", "// cout << sam2;         // error: display each field", "cout << sam2.x << \" \" << sam2.u << endl;", "", "// if (sam2 == sam1)     // error: compare each field", "if (sam2.x == sam1.x && sam2.y == sam1.y)", "    cout << \"Same x and y\" << endl;"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.add(S("sam1", "SAMPLE", [V("x", "int", "2"), V("y", "int", "5"), V("t", "float", "3.2"), V("u", "char", "'A'")]));
+     s.add(S("sam2", "SAMPLE", [V("x", "int", "7"), V("y", "int", "3"), V("t", "float", "0.0"), V("u", "char", "'R'")]));
+     s.snap(at("sam2 = { 7"), "<b>BEFORE:</b> sam1 holds 2 5 3.2 'A' and sam2 holds 7 3 0.0 'R'.");
+     s.copyStruct("sam1", "sam2");
+     s.snap(at("sam2 = sam1"), "<b>AFTER</b> <code>sam2 = sam1;</code> every field of sam1 is copied into the matching field of sam2. sam1 is unchanged.", {ok: ["sam2"], fly: ["x", "y", "t", "u"].map(f => fl("sam1." + f, "sam2." + f, s.get("sam1." + f)))});
+     s.snap(at("// cout << sam2"), "<code>cout << sam2;</code> does <b>not</b> compile: cout does not know how to display a whole structure.", {bad: ["sam2"], tags: [["sam2", "cout << sam2 ✗", "bad"]]});
+     s.out = "2 A\n";
+     s.snap(at("cout << sam2.x"), "Display field by field instead: output <b>2 A</b>.", {acc: [["sam2.x", ""], ["sam2.u", ""]]});
+     s.snap(at("// if (sam2 == sam1)"), "<code>sam2 == sam1</code> does <b>not</b> compile either: there is no == for whole structures.", {bad: ["sam1", "sam2"], tags: [["sam1", "sam2 == sam1 ✗", "bad"]]});
+     s.snap(at("if (sam2.x"), "Compare field by field: <code>sam2.x == sam1.x</code> (2 == 2) and <code>sam2.y == sam1.y</code> (5 == 5) are both true.", {acc: [["sam1.x", ""], ["sam2.x", ""], ["sam1.y", ""], ["sam2.y", ""]]});
+     s.out += "Same x and y\n";
+     s.snap(at("Same x and y"), "So the message is displayed.");
+     return s.steps; }},
+
+  {kicker: "Program 11-1", title: "A struct to keep a record of data",
+   idea: "The slide's program with three fixes so it runs correctly: <code>int main()</code> instead of <code>void main()</code>, a <b>;</b> after <code>\"Excellent!\"</code>, and <code>cin.ignore()</code> before <code>getline</code> (otherwise the Enter left by <code>cin >> id</code> is read as an empty name).",
+   small: true,
+   code: ["struct STUDDATA", "{", "    int id;", "    char name[20];", "    float gradePoint;", "};", "", "int main()", "{", "    STUDDATA studBITG1113;", "    cout << \"Please enter your id: \";", "    cin >> studBITG1113.id;", "    cin.ignore();   // skip the Enter left by cin >>", "    cout << \"Please enter your name: \";", "    cin.getline(studBITG1113.name, 19);", "    cout << \"Please enter your gradePoint: \";", "    cin >> studBITG1113.gradePoint;", "    cout << \"\\nYour id is: \" << studBITG1113.id;", "    cout << \"\\nYour name is: \" << studBITG1113.name;", "    cout << \"\\nYour grade point is: \" << studBITG1113.gradePoint;", "    if (studBITG1113.gradePoint > 3.5)", "        cout << \"\\nExcellent!\";", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.add(S("studBITG1113", "STUDDATA", [V("id", "int"), A("name", "char", Array(20).fill("?"), {show: 11}), V("gradePoint", "float")]));
+     s.snap(at("STUDDATA studBITG1113"), "One structure variable with three fields: an int, a char array of 20 and a float.");
+     s.out = "Please enter your id: ";
+     s.snap(at("enter your id"), "Prompt for the id.");
+     s.out += "{{1001}}\n"; s.set("studBITG1113.id", "1001");
+     s.snap(at("cin >> studBITG1113.id"), "The user types <b>1001</b>. It goes into <code>studBITG1113.id</code>.", {acc: [["studBITG1113.id", "studBITG1113.id"]], fly: [fl("console", "studBITG1113.id", "1001")]});
+     s.snap(at("cin.ignore"), "The Enter key after 1001 is still waiting in the input. <code>cin.ignore()</code> throws it away, so getline will read the real name.");
+     s.out += "Please enter your name: ";
+     s.snap(at("enter your name"), "Prompt for the name.");
+     s.out += "{{Ali Ahmad}}\n"; const nm = chars("Ali Ahmad", 20);
+     s.find("studBITG1113.name").elems.forEach((e, i) => e.val = nm[i]);
+     s.snap(at("cin.getline"), "<code>getline</code> reads the whole line, spaces included, and ends it with <b>'\\0'</b>. It reads at most 18 characters (19 − 1).", {acc: [["studBITG1113.name", "studBITG1113.name"]], fly: [fl("console", "studBITG1113.name[0]", "Ali Ahmad")]});
+     s.out += "Please enter your gradePoint: ";
+     s.snap(at("enter your gradePoint"), "Prompt for the grade point.");
+     s.out += "{{3.8}}\n"; s.set("studBITG1113.gradePoint", "3.8");
+     s.snap(at("cin >> studBITG1113.gradePoint"), "3.8 goes into <code>studBITG1113.gradePoint</code>.", {acc: [["studBITG1113.gradePoint", "studBITG1113.gradePoint"]], fly: [fl("console", "studBITG1113.gradePoint", "3.8")]});
+     s.out += "\nYour id is: 1001";
+     s.snap(at("Your id is"), "Each field is displayed on its own.", {hi: ["studBITG1113.id"]});
+     s.out += "\nYour name is: Ali Ahmad";
+     s.snap(at("Your name is"), "<code>cout</code> displays the char array up to the '\\0'.", {hi: ["studBITG1113.name"]});
+     s.out += "\nYour grade point is: 3.8";
+     s.snap(at("Your grade point is"), "The grade point is displayed.", {hi: ["studBITG1113.gradePoint"]});
+     s.snap(at("if (studBITG1113"), "<code>3.8 > 3.5</code> is true.", {acc: [["studBITG1113.gradePoint", "3.8 > 3.5 ✓"]]});
+     s.out += "\nExcellent!";
+     s.snap(at("Excellent"), "So <b>Excellent!</b> is displayed.");
+     return s.steps; }},
+
+  {kicker: "Nested structure", title: "A structure inside a structure",
+   idea: "STAMP holds a DATE and a TIME, and each of those is itself a structure. To reach a field, name <b>every level</b> from the outside in: <code>stamp.date.month</code>.",
+   small: true,
+   code: ["struct DATE  { int month; int day; int year; };", "struct TIME  { int hour; int min; int sec; };", "struct STAMP { DATE date; TIME time; };", "struct JOB   { STAMP startTime; STAMP endTime; };", "", "int main()", "{", "    STAMP stamp;", "    stamp.date.month = 12;", "    stamp.date.day = 18;", "    stamp.date.year = 2026;", "    stamp.time.hour = 15;", "    stamp.time.min = 30;", "    stamp.time.sec = 0;", "    cout << stamp.date.day << \"/\" << stamp.date.month", "         << \"/\" << stamp.date.year << endl;", "", "    JOB job;", "    job.startTime = stamp;", "    job.endTime = stamp;", "    job.endTime.time.hour = 17;", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     const D = () => S("date", "DATE", [V("month", "int"), V("day", "int"), V("year", "int")]);
+     const T = () => S("time", "TIME", [V("hour", "int"), V("min", "int"), V("sec", "int")]);
+     s.add(S("stamp", "STAMP", [D(), T()]));
+     s.snap(at("STAMP stamp"), "<code>stamp</code> contains two structures: <code>date</code> (month, day, year) and <code>time</code> (hour, min, sec).");
+     s.snap(at("stamp.date.month"), "Read <code>stamp.date.month</code> from the left. First <b>stamp</b>, the whole STAMP variable…", {acc: [["stamp", "stamp"]]});
+     s.snap(at("stamp.date.month"), "…then <b>stamp.date</b>, the DATE structure inside it…", {acc: [["stamp.date", "stamp.date"]]});
+     s.set("stamp.date.month", "12");
+     s.snap(at("stamp.date.month"), "…then <b>stamp.date.month</b>, an int. It gets 12.", {acc: [["stamp.date.month", "stamp.date.month"]], fly: [fl("code", "stamp.date.month", "12")]});
+     [["date.day", "18"], ["date.year", "2026"], ["time.hour", "15"], ["time.min", "30"], ["time.sec", "0"]].forEach(([f, v]) => {
+       s.set("stamp." + f, v);
+       s.snap(at("stamp." + f + " ="), `<code>stamp.${f}</code> gets ${v}.`, {acc: [["stamp." + f, "stamp." + f]], fly: [fl("code", "stamp." + f, v)]});
+     });
+     s.out = "18/12/2026\n";
+     s.snap(at("cout << stamp.date.day"), "Output <b>18/12/2026</b>.", {hi: ["stamp.date.day", "stamp.date.month", "stamp.date.year"]});
+     s.add(S("job", "JOB", [S("startTime", "STAMP", [D(), T()]), S("endTime", "STAMP", [D(), T()])]));
+     s.snap(at("JOB job"), "The same structure type can be nested more than once: JOB holds <b>two</b> STAMPs, <code>startTime</code> and <code>endTime</code>.");
+     s.copyStruct("stamp", "job.startTime");
+     s.snap(at("job.startTime = stamp"), "<code>job.startTime</code> and <code>stamp</code> are both STAMP, so assignment copies all six values.", {ok: ["job.startTime"], fly: [fl("stamp", "job.startTime", "copy")]});
+     s.copyStruct("stamp", "job.endTime");
+     s.snap(at("job.endTime = stamp"), "The same for <code>job.endTime</code>.", {ok: ["job.endTime"], fly: [fl("stamp", "job.endTime", "copy")]});
+     s.set("job.endTime.time.hour", "17");
+     s.snap(at("job.endTime.time.hour"), "Four levels: <code>job</code> → <code>endTime</code> → <code>time</code> → <code>hour</code>. Only that one field changes to 17.", {acc: [["job.endTime.time.hour", "job.endTime.time.hour"]], fly: [fl("code", "job.endTime.time.hour", "17")]});
+     return s.steps; }},
+
+  {kicker: "Structure containing array", title: "Arrays as members", part: 2,
+   idea: "A field can be an array. Write the structure variable, the dot, the field, then the <b>subscript</b>: <code>student.midterm[1]</code>.",
+   small: true,
+   code: ["/* Global declarations */", "struct PUPIL", "{", "    char name[26];", "    int midterm[3];", "    int final;", "};", "PUPIL student;", "", "int main()", "{", "    cin.getline(student.name, 26);", "    for (int i = 0; i < 3; i++)", "        cin >> student.midterm[i];", "    cin >> student.final;", "    cout << student.name[4] << \" \"", "         << student.midterm[1] << \" \"", "         << student.final << endl;", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.frames.unshift({id: "glob", title: "Global variables", items: []});
+     s.add(S("student", "PUPIL", [A("name", "char", Array(26).fill("'\\0'"), {show: 9}), A("midterm", "int", ["0", "0", "0"]), V("final", "int", "0")]), "glob");
+     s.snap(at("PUPIL student"), "<code>student</code> is global, so every field starts at zero. It has two array fields and one int.");
+     s.out = "{{Fatimah}}\n"; const nm = chars("Fatimah", 26);
+     s.find("student.name").elems.forEach((e, i) => e.val = nm[i]);
+     s.snap(at("cin.getline"), "The user types <b>Fatimah</b>. The letters go into <code>student.name</code>, followed by '\\0'.", {acc: [["student.name", "student.name"]], fly: [fl("console", "student.name[0]", "Fatimah")]});
+     s.out += "{{70 85 64}}\n";
+     ["70", "85", "64"].forEach((v, i) => {
+       s.set(`student.midterm[${i}]`, v);
+       s.snap(at("cin >> student.midterm"), `i = ${i}: <code>student.midterm[${i}]</code> gets ${v}.`, {acc: [[`student.midterm[${i}]`, `student.midterm[${i}]`]], fly: [fl("console", `student.midterm[${i}]`, v)]});
+     });
+     s.out += "{{88}}\n"; s.set("student.final", "88");
+     s.snap(at("cin >> student.final"), "<code>student.final</code> gets 88.", {acc: [["student.final", "student.final"]], fly: [fl("console", "student.final", "88")]});
+     s.out += "m 85 88\n";
+     s.snap(at("student.name[4]"), "<code>student.name[4]</code> is one character of the name: F(0) a(1) t(2) i(3) <b>m(4)</b>. <code>student.midterm[1]</code> is 85. Output <b>m 85 88</b>.", {acc: [["student.name[4]", "student.name[4]"], ["student.midterm[1]", "student.midterm[1]"], ["student.final", "student.final"]]});
+     return s.steps; }},
+
+  {kicker: "Program 11-2", title: "A struct with arrays as members", part: 2,
+   idea: "The slide's input: name <b>Muhammad Ammar</b>, tests 8 9 13, assignments 2.5 2.6 2.7 3 3, quizzes 2.4 2.2, final 25, project 13. (Fixes: <code>int main()</code>, and each loop declares its own <code>int i</code>.)",
+   small: true,
+   code: ["struct STUDDATA", "{", "    char name[20];", "    float test[3];", "    float ass[5];", "    float quiz[2];", "    float final;", "    float total;", "    float project;", "};", "int main()", "{", "    STUDDATA studBITG1113;", "    float totTest = 0, totAss = 0, totQuiz = 0;", "    cout << \"Please enter your name : \";", "    cin.getline(studBITG1113.name, 19);", "    for (int i = 0; i < 3; i++) {", "        cout << \"Please enter the score for test \" << i + 1 << \" : \";", "        cin >> studBITG1113.test[i];", "        totTest += studBITG1113.test[i];", "    }", "    for (int i = 0; i < 5; i++) {", "        cout << \"Please enter the score for assignment \" << i + 1 << \" : \";", "        cin >> studBITG1113.ass[i];", "        totAss += studBITG1113.ass[i];", "    }", "    for (int i = 0; i < 2; i++) {", "        cout << \"Please enter the score for quiz \" << i + 1 << \" : \";", "        cin >> studBITG1113.quiz[i];", "        totQuiz += studBITG1113.quiz[i];", "    }", "    cout << \"Please enter the score for final : \";", "    cin >> studBITG1113.final;", "    cout << \"Please enter the score for project : \";", "    cin >> studBITG1113.project;", "    studBITG1113.total = totTest + totAss + totQuiz", "        + studBITG1113.final + studBITG1113.project;", "    cout << \"Your score for this subject is : \" << studBITG1113.total;", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.add(S("studBITG1113", "STUDDATA", [V("name", "char[20]"), A("test", "float", ["?", "?", "?"]), A("ass", "float", ["?", "?", "?", "?", "?"]), A("quiz", "float", ["?", "?"]), V("final", "float"), V("total", "float"), V("project", "float")]));
+     s.add(V("totTest", "float", "0")); s.add(V("totAss", "float", "0")); s.add(V("totQuiz", "float", "0"));
+     s.snap(at("float totTest"), "One structure with three array fields, plus three running totals that start at 0.");
+     s.out = "Please enter your name : {{Muhammad Ammar}}\n"; s.set("studBITG1113.name", '"Muhammad Ammar"');
+     s.snap(at("cin.getline"), "The name goes into <code>studBITG1113.name</code>.", {acc: [["studBITG1113.name", "studBITG1113.name"]], fly: [fl("console", "studBITG1113.name", "Muhammad Ammar")]});
+     const loop = (arr, label, vals, tot, line) => { let t = 0;
+       vals.forEach((v, i) => { t = Math.round((t + v) * 10) / 10;
+         s.out += `Please enter the score for ${label} ${i + 1} : {{${v}}}\n`;
+         s.set(`studBITG1113.${arr}[${i}]`, String(v)); s.set(tot, String(t));
+         s.snap(at(line), `${label} ${i + 1}: <code>studBITG1113.${arr}[${i}]</code> gets ${v}, and <code>${tot}</code> becomes ${t}.`, {acc: [[`studBITG1113.${arr}[${i}]`, `studBITG1113.${arr}[${i}]`]], hi: [tot], fly: [fl("console", `studBITG1113.${arr}[${i}]`, String(v))]}); }); };
+     loop("test", "test", [8, 9, 13], "totTest", "totTest +=");
+     loop("ass", "assignment", [2.5, 2.6, 2.7, 3, 3], "totAss", "totAss +=");
+     loop("quiz", "quiz", [2.4, 2.2], "totQuiz", "totQuiz +=");
+     s.out += "Please enter the score for final : {{25}}\n"; s.set("studBITG1113.final", "25");
+     s.snap(at("cin >> studBITG1113.final"), "<code>studBITG1113.final</code> gets 25.", {acc: [["studBITG1113.final", "studBITG1113.final"]], fly: [fl("console", "studBITG1113.final", "25")]});
+     s.out += "Please enter the score for project : {{13}}\n"; s.set("studBITG1113.project", "13");
+     s.snap(at("cin >> studBITG1113.project"), "<code>studBITG1113.project</code> gets 13.", {acc: [["studBITG1113.project", "studBITG1113.project"]], fly: [fl("console", "studBITG1113.project", "13")]});
+     s.set("studBITG1113.total", "86.4");
+     s.snap(at("studBITG1113.total = "), "total = 30 + 13.8 + 4.6 + 25 + 13 = <b>86.4</b>.", {acc: [["studBITG1113.total", "studBITG1113.total"]], hi: ["totTest", "totAss", "totQuiz", "studBITG1113.final", "studBITG1113.project"]});
+     s.out += "Your score for this subject is : 86.4";
+     s.snap(at("Your score"), "Output matches the slide: <b>86.4</b>.", {ok: ["studBITG1113.total"]});
+     return s.steps; }},
+
+  {kicker: "Array of structure", title: "An array whose elements are structures", part: 2,
+   idea: "<code>rekod_pelajar[i]</code> is one whole PELAJAR record; <code>rekod_pelajar[i].name</code> is one field of that record. (On the slide, write <code>PELAJAR</code>, not <code>pelajar</code>: C++ is case-sensitive.)",
+   small: true,
+   code: ["struct PELAJAR", "{", "    int id;", "    char name[31];", "    float project_mark;", "    int test_mark;", "    int final_mark;", "    char gred;", "};", "", "int main()", "{", "    PELAJAR rekod_pelajar[3] = {", "        {1342, \"Zulaiha Ismail\", 10.2, 10, 20, 'F'},", "        {1343, \"Aina Ahmad\", 51.4, 60, 60, 'C'},", "        {1344, \"Maria Musa\", 90.0, 99, 99, 'A'}", "    };", "    for (int i = 0; i < 3; i++)", "    {", "        cout << rekod_pelajar[i].id << \" \"", "             << rekod_pelajar[i].name << \" \"", "             << rekod_pelajar[i].project_mark << \" \"", "             << rekod_pelajar[i].test_mark << \" \"", "             << rekod_pelajar[i].final_mark << \" \"", "             << rekod_pelajar[i].gred << endl;", "    }", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     const REC = (id, nm, p, t, f, g) => S("", "PELAJAR", [V("id", "int", id), V("name", "char[31]", nm), V("project_mark", "float", p), V("test_mark", "int", t), V("final_mark", "int", f), V("gred", "char", g)]);
+     const rows = [["1342", '"Zulaiha Ismail"', "10.2", "10", "20", "'F'"], ["1343", '"Aina Ahmad"', "51.4", "60", "60", "'C'"], ["1344", '"Maria Musa"', "90", "99", "99", "'A'"]];
+     s.add(A("rekod_pelajar", "PELAJAR", [REC("?", "?", "?", "?", "?", "?"), REC("?", "?", "?", "?", "?", "?"), REC("?", "?", "?", "?", "?", "?")]));
+     s.snap(at("PELAJAR rekod_pelajar[3]"), "Three elements, and <b>each element is a whole PELAJAR structure</b> with six fields.");
+     rows.forEach((r, i) => {
+       ["id", "name", "project_mark", "test_mark", "final_mark", "gred"].forEach((f, k) => s.set(`rekod_pelajar[${i}].${f}`, r[k]));
+       s.snap(at(r[0]), `The inner braces <code>{${r.join(", ").replace(/"/g, "&quot;")}}</code> initialise <code>rekod_pelajar[${i}]</code>, field by field.`, {acc: [[`rekod_pelajar[${i}]`, `rekod_pelajar[${i}]`]], fly: [fl("code", `rekod_pelajar[${i}].id`, r[0])]});
+     });
+     s.out = "";
+     rows.forEach((r, i) => {
+       s.snap(at("for (int i"), `i = ${i}: the loop selects record <code>rekod_pelajar[${i}]</code>.`, {acc: [[`rekod_pelajar[${i}]`, `rekod_pelajar[${i}]`]]});
+       s.out += `${r[0]} ${r[1].replace(/"/g, "")} ${r[2]} ${r[3]} ${r[4]} ${r[5].replace(/'/g, "")}\n`;
+       s.snap(at("<< rekod_pelajar[i].id"), `Each field of record ${i} is displayed: <code>rekod_pelajar[${i}].id</code>, <code>.name</code>, … <code>.gred</code>.`, {acc: [[`rekod_pelajar[${i}].name`, `rekod_pelajar[${i}].name`]], hi: ["id", "project_mark", "test_mark", "final_mark", "gred"].map(f => `rekod_pelajar[${i}].${f}`)});
+     });
+     return s.steps; }},
+
+  {kicker: "Program 11-3", title: "Array of struct: watch the running totals", part: 2,
+   idea: "The slide's program for 50 students, shown for the first two. Look at <code>totTest</code>, <code>totAss</code> and <code>totQuiz</code>: they are set to 0 <b>once, before the loop</b>.",
+   small: true,
+   code: ["int main()", "{", "    STUDDATA studBITG1113[50];", "    float totTest = 0, totAss = 0, totQuiz = 0;", "    for (int i = 0; i < 50; i++)", "    {", "        cout << \"\\nPlease enter your name : \";", "        cin.getline(studBITG1113[i].name, 19);", "        for (int t = 0; t < 3; t++) {", "            cin >> studBITG1113[i].test[t];", "            totTest += studBITG1113[i].test[t];", "        }", "        for (int a = 0; a < 5; a++) {", "            cin >> studBITG1113[i].ass[a];", "            totAss += studBITG1113[i].ass[a];", "        }", "        for (int q = 0; q < 2; q++) {", "            cin >> studBITG1113[i].quiz[q];", "            totQuiz += studBITG1113[i].quiz[q];", "        }", "        cin >> studBITG1113[i].final;", "        cin >> studBITG1113[i].project;", "        cin.ignore();", "        studBITG1113[i].total = totTest + totAss + totQuiz", "            + studBITG1113[i].final + studBITG1113[i].project;", "        cout << \"\\nYour score for this subject is : \"", "             << studBITG1113[i].total;", "    } // for i", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     const REC = () => S("", "STUDDATA", [V("name", "char[20]"), A("test", "float", ["?", "?", "?"]), A("ass", "float", ["?", "?", "?", "?", "?"]), A("quiz", "float", ["?", "?"]), V("final", "float"), V("total", "float"), V("project", "float")]);
+     const recs = [REC(), REC()];
+     s.add(A("studBITG1113", "STUDDATA", recs, {cap: 50}));
+     s.add(V("totTest", "float", "0")); s.add(V("totAss", "float", "0")); s.add(V("totQuiz", "float", "0"));
+     s.snap(at("float totTest"), "50 records (two are drawn). Each record has the same fields as Program 11-2. The three totals start at 0.");
+     const data = [{name: "Muhammad Ammar", test: [8, 9, 13], ass: [2.5, 2.6, 2.7, 3, 3], quiz: [2.4, 2.2], final: 25, project: 13},
+                   {name: "Siti Aminah", test: [10, 10, 10], ass: [3, 3, 3, 3, 3], quiz: [2, 2], final: 30, project: 15}];
+     const r1 = x => Math.round(x * 10) / 10, sum = a => r1(a.reduce((p, q) => p + q, 0));
+     let tT = 0, tA = 0, tQ = 0;
+     data.forEach((d, i) => {
+       const p = `studBITG1113[${i}]`;
+       s.out += `\nPlease enter your name : {{${d.name}}}`; s.set(p + ".name", `"${d.name}"`);
+       s.snap(at("cin.getline"), `i = ${i}: the name goes into <code>${p}.name</code>.`, {acc: [[p + ".name", p + ".name"]]});
+       const before = [tT, tA, tQ];
+       d.test.forEach((v, k) => s.set(`${p}.test[${k}]`, String(v))); tT = r1(tT + sum(d.test)); s.set("totTest", String(tT));
+       s.out += ` {{${d.test.join(" ")}}}`;
+       s.snap(at("totTest +="), `The t loop reads ${d.test.join(", ")} into <code>${p}.test[t]</code>. totTest: ${before[0]} + ${sum(d.test)} = <b>${tT}</b>.`, {acc: [[p + ".test", `${p}.test[t]`]], hi: ["totTest"], bad: i ? ["totTest"] : []});
+       d.ass.forEach((v, k) => s.set(`${p}.ass[${k}]`, String(v))); tA = r1(tA + sum(d.ass)); s.set("totAss", String(tA));
+       s.out += ` {{${d.ass.join(" ")}}}`;
+       s.snap(at("totAss +="), `The a loop reads the five assignments. totAss: ${before[1]} + ${sum(d.ass)} = <b>${tA}</b>.`, {acc: [[p + ".ass", `${p}.ass[a]`]], hi: ["totAss"], bad: i ? ["totAss"] : []});
+       d.quiz.forEach((v, k) => s.set(`${p}.quiz[${k}]`, String(v))); tQ = r1(tQ + sum(d.quiz)); s.set("totQuiz", String(tQ));
+       s.out += ` {{${d.quiz.join(" ")}}}`;
+       s.snap(at("totQuiz +="), `The q loop reads the two quizzes. totQuiz: ${before[2]} + ${sum(d.quiz)} = <b>${tQ}</b>.`, {acc: [[p + ".quiz", `${p}.quiz[q]`]], hi: ["totQuiz"], bad: i ? ["totQuiz"] : []});
+       s.set(p + ".final", String(d.final)); s.set(p + ".project", String(d.project)); s.out += ` {{${d.final} ${d.project}}}`;
+       s.snap(at("cin >> studBITG1113[i].project"), `final ${d.final} and project ${d.project} are stored. (<code>cin.ignore()</code> then skips the Enter, so the next getline reads a real name.)`, {acc: [[p + ".final", ""], [p + ".project", ""]]});
+       const tot = r1(tT + tA + tQ + d.final + d.project), right = r1(sum(d.test) + sum(d.ass) + sum(d.quiz) + d.final + d.project);
+       s.set(p + ".total", String(tot)); s.out += `\nYour score for this subject is : ${tot}`;
+       s.snap(at("studBITG1113[i].total = "), i === 0 ? `total = ${tT} + ${tA} + ${tQ} + ${d.final} + ${d.project} = <b>${tot}</b>. Correct for the first student.`
+         : `total = ${tT} + ${tA} + ${tQ} + ${d.final} + ${d.project} = <b>${tot}</b>, but this student's own marks add up to <b>${right}</b>. The totals still contain the <b>first student's</b> marks.`,
+         i === 0 ? {ok: [p + ".total"]} : {bad: [p + ".total"], tags: [[p + ".total", `should be ${right}`, "bad"]]});
+     });
+     s.snap(at("float totTest"), "<b>Fix:</b> move <code>float totTest = 0, totAss = 0, totQuiz = 0;</code> to the start of the <code>for (i …)</code> body, so the totals restart at 0 for every student.", {hi: ["totTest", "totAss", "totQuiz"]});
+     return s.steps; }},
+
+  {kicker: "Function parameter · by value", title: "Passing a whole structure by value", part: 2,
+   idea: "<code>showItem(part)</code> passes the whole structure. With a value parameter, <code>p</code> is a <b>copy</b> of every field, which costs time and memory for a large structure.",
+   small: true, fnFrom: 18,
+   code: ["const int DESC_SIZE = 50;", "struct InventoryItem", "{", "    int partNum;", "    char description[DESC_SIZE];", "    int onHand;", "    double price;", "};", "void showItem(InventoryItem);", "", "int main()", "{", "    InventoryItem part = {171, \"Industrial Widget\", 25, 150.0};", "    showItem(part);", "    return 0;", "}", "", "void showItem(InventoryItem p)", "{", "    cout << fixed << showpoint << setprecision(2);", "    cout << \"Part Number: \" << p.partNum << endl;", "    cout << \"Description: \" << p.description << endl;", "    cout << \"Units On Hand: \" << p.onHand << endl;", "    cout << \"Price: $\" << p.price << endl;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     const item = n => S(n, "InventoryItem", [V("partNum", "int", "171"), V("description", "char[50]", '"Industrial Widget"'), V("onHand", "int", "25"), V("price", "double", "150.0")]);
+     s.add(item("part"));
+     s.snap(at("InventoryItem part"), "<code>part</code> is initialised with four values.");
+     s.call("showItem(InventoryItem p)", [item("p")]);
+     s.snap(at("showItem(part)"), "The call copies <b>all four fields</b> of part into the parameter <code>p</code>. p is a separate structure.", {acc: [["p", "a copy of part"]], fly: ["partNum", "description", "onHand", "price"].map(f => fl("part." + f, "p." + f, f))});
+     s.snap(at("setprecision"), "Two decimal places from now on.");
+     [["partNum", "Part Number: 171"], ["description", "Description: Industrial Widget"], ["onHand", "Units On Hand: 25"], ["price", "Price: $150.00"]].forEach(([f, o]) => {
+       s.out += o + "\n"; s.snap(at("p." + f), `<code>p.${f}</code> is read from the copy.`, {acc: [["p." + f, "p." + f]]});
+     });
+     s.ret(); s.snap(at("return 0"), "showItem() ends and its copy <code>p</code> is destroyed. A large structure copied on every call wastes time and space, which is why the next slide uses a <b>const reference</b>.");
+     return s.steps; }},
+
+  {kicker: "Function parameter · by reference", title: "Reference and const reference parameters", part: 2,
+   idea: "<code>InventoryItem &p</code>: no copy, <code>p</code> is another name for the caller's structure, so the function <b>can change it</b>. <code>const InventoryItem &p</code>: no copy and <b>read-only</b>.",
+   small: true, fnFrom: 12,
+   code: ["void addStock(InventoryItem &, int);", "void showItem(const InventoryItem &);", "", "int main()", "{", "    InventoryItem part = {171, \"Industrial Widget\", 25, 150.0};", "    addStock(part, 10);", "    showItem(part);", "    return 0;", "}", "", "void addStock(InventoryItem &p, int n)", "{", "    p.onHand += n;", "}", "", "void showItem(const InventoryItem &p)", "{", "    cout << fixed << showpoint << setprecision(2);", "    cout << \"Part Number: \" << p.partNum << endl;", "    cout << \"Description: \" << p.description << endl;", "    cout << \"Units On Hand: \" << p.onHand << endl;", "    cout << \"Price: $\" << p.price << endl;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.add(S("part", "InventoryItem", [V("partNum", "int", "171"), V("description", "char[50]", '"Industrial Widget"'), V("onHand", "int", "25"), V("price", "double", "150.0")]));
+     s.snap(at("InventoryItem part"), "<code>part</code> is initialised in main().");
+     s.call("addStock(InventoryItem &p, int n)", [R("p", "InventoryItem &", "part"), V("n", "int", "10")]);
+     s.snap(at("addStock(part, 10)"), "<code>p</code> is a <b>reference</b>: nothing is copied, p is another name for <code>part</code> (dashed arrow). n gets a copy of 10.", {fly: [fl("code", "n", "10")]});
+     s.set("part.onHand", "35");
+     s.snap(at("p.onHand += n"), "<code>p.onHand += n</code> changes <b>part.onHand</b> in main(): 25 + 10 = 35.", {acc: [["part.onHand", "p.onHand is part.onHand"]], fly: [fl("n", "part.onHand", "+10")]});
+     s.ret(); s.snap(at("showItem(part)"), "addStock() ends; part keeps the new value 35.", {ok: ["part.onHand"]});
+     s.call("showItem(const InventoryItem &p)", [R("p", "const InventoryItem &", "part")]);
+     s.snap(at("void showItem(const"), "<code>const InventoryItem &p</code>: again no copy, but <b>read-only</b>. A statement such as <code>p.onHand = 0;</code> inside showItem would not compile.", {tags: [["p", "read-only"]]});
+     [["partNum", "Part Number: 171"], ["description", "Description: Industrial Widget"], ["onHand", "Units On Hand: 35"], ["price", "Price: $150.00"]].forEach(([f, o], k) => {
+       s.out += o + "\n"; s.snap(at("p." + f, 17), `<code>p.${f}</code> reads <code>part.${f}</code> directly${k === 2 ? ": 35, the value addStock() stored" : ""}.`, {acc: [["part." + f, "p." + f]]});
+     });
+     s.ret(); s.snap(at("return 0"), "Summary: a <b>value</b> parameter copies (slow, safe); a <b>reference</b> does not copy and can change the caller; a <b>const reference</b> does not copy and cannot change it.");
+     return s.steps; }},
+
+  {kicker: "Program 11-4", title: "Returning a structure from a function", part: 2,
+   idea: "<code>getInfo()</code> fills a <b>local</b> structure <code>tempCircle</code> and returns it. The returned structure is copied into <code>c</code> in main(). The user enters <b>10</b>.",
+   small: true, fnFrom: 28,
+   code: ["const double PI = 3.14159;", "struct Circle", "{", "    double radius;", "    double diameter;", "    double area;", "};", "Circle getInfo();", "", "int main()", "{", "    Circle c;", "", "    // Get data about the circle.", "    c = getInfo();", "", "    // Calculate the circle's area.", "    c.area = PI * pow(c.radius, 2.0);", "", "    // Display the circle data.", "    cout << \"The radius and area of the circle are:\\n\";", "    cout << fixed << setprecision(2);", "    cout << \"Radius: \" << c.radius << endl;", "    cout << \"Area: \" << c.area << endl;", "    return 0;", "}", "", "Circle getInfo()", "{", "    Circle tempCircle;   // temporary structure variable", "    cout << \"Enter the diameter of a circle: \";", "    cin >> tempCircle.diameter;", "    tempCircle.radius = tempCircle.diameter / 2.0;", "    return tempCircle;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     const C = n => S(n, "Circle", [V("radius", "double"), V("diameter", "double"), V("area", "double")]);
+     s.add(C("c"));
+     s.snap(at("Circle c;"), "<code>c</code> is declared in main(); its fields are unknown.");
+     s.call("getInfo()", []);
+     s.snap(at("c = getInfo()"), "main() calls <code>getInfo()</code>. Nothing is passed in.");
+     s.add(C("tempCircle"), "fn");
+     s.snap(at("Circle tempCircle"), "getInfo() declares a <b>local</b> structure <code>tempCircle</code>. It exists only while getInfo() runs.", {acc: [["tempCircle", "local"]]});
+     s.out = "Enter the diameter of a circle: ";
+     s.snap(at("Enter the diameter"), "Prompt for the diameter.");
+     s.out += "{{10}}\n"; s.set("tempCircle.diameter", "10");
+     s.snap(at("cin >> tempCircle.diameter"), "The user types <b>10</b>; it goes into <code>tempCircle.diameter</code>.", {acc: [["tempCircle.diameter", "tempCircle.diameter"]], fly: [fl("console", "tempCircle.diameter", "10")]});
+     s.set("tempCircle.radius", "5");
+     s.snap(at("tempCircle.radius ="), "radius = 10 / 2.0 = <b>5</b>.", {acc: [["tempCircle.radius", "tempCircle.radius"]], fly: [fl("tempCircle.diameter", "tempCircle.radius", "10 / 2.0")]});
+     s.snap(at("return tempCircle"), "<code>return tempCircle;</code> sends the <b>whole structure</b> back to the caller.", {acc: [["tempCircle", "returned"]]});
+     const flies = ["radius", "diameter", "area"].map(f => fl("tempCircle." + f, "c." + f, s.get("tempCircle." + f)));
+     s.copyStruct("tempCircle", "c"); s.ret();
+     s.snap(at("c = getInfo()"), "Back in main(): <code>c = getInfo();</code> copies the returned structure into <code>c</code> (a structure assignment). tempCircle is gone. <code>area</code> is still unknown.", {ok: ["c"], fly: flies});
+     s.set("c.area", "78.53975");
+     s.snap(at("c.area ="), "area = 3.14159 × 5² = <b>78.53975</b>.", {acc: [["c.area", "c.area"]], fly: [fl("c.radius", "c.area", "PI × 5²")]});
+     s.out += "The radius and area of the circle are:\n";
+     s.snap(at("The radius and area"), "Heading line.");
+     s.snap(at("setprecision(2)"), "From now on, two decimal places.");
+     s.out += "Radius: 5.00\n";
+     s.snap(at("Radius: "), "<code>c.radius</code> is shown as <b>5.00</b>.", {acc: [["c.radius", "c.radius"]]});
+     s.out += "Area: 78.54\n";
+     s.snap(at("Area: "), "<code>c.area</code> is shown as <b>78.54</b>, the same as the slide's output.", {acc: [["c.area", "c.area"]]});
+     return s.steps; }},
+
+  {kicker: "typedef", title: "typedef: another name for a type",
+   idea: "<code>typedef existingType newName;</code> gives a type a second name. It does <b>not</b> create a new type and does <b>not</b> reserve memory: memory is reserved only when a variable is declared.",
+   small: true,
+   code: ["typedef int  Marks;        // Marks means int", "typedef char Name[30];     // Name means char[30]", "", "typedef struct", "{", "    int    studentID;", "    char   name[30];", "    double gpa;", "} STUDENT;                 // the new name comes after }", "", "int main()", "{", "    Marks test1 = 85;      // same as: int test1 = 85;", "    Name student = \"Ali\";  // same as: char student[30] = \"Ali\";", "    STUDENT bill = {1234, \"Bill\", 3.75};   // no \"struct\" needed", "    cout << test1 << \" \" << student << \" \" << bill.name << endl;", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.frames.unshift({id: "types", title: "Type names (no memory)", items: []});
+     s.add(V("Marks", "alias", "int"), "types");
+     s.snap(at("typedef int"), "<code>Marks</code> becomes another name for <b>int</b>. Nothing is stored yet.", {hi: ["Marks"]});
+     s.add(V("Name", "alias", "char[30]"), "types");
+     s.snap(at("typedef char"), "<code>Name</code> becomes another name for <b>char[30]</b>. The array size is part of the new name.", {hi: ["Name"]});
+     const T = S("STUDENT", "alias for this struct", [V("studentID", "int", ""), V("name", "char[30]", ""), V("gpa", "double", "")]); T.ghost = true;
+     s.add(T, "types");
+     s.snap(at("} STUDENT;"), "<code>typedef struct { … } STUDENT;</code> names the structure <b>STUDENT</b>. The new name is written <b>after</b> the closing brace.", {hi: ["STUDENT"]});
+     s.add(V("test1", "Marks (int)", "85"));
+     s.snap(at("Marks test1"), "<code>Marks test1 = 85;</code> is exactly <code>int test1 = 85;</code>. Now memory is reserved.", {acc: [["test1", "an int"]], fly: [fl("Marks", "test1", "int")]});
+     s.add(V("student", "Name (char[30])", '"Ali"'));
+     s.snap(at("Name student"), "<code>Name student</code> is a char array of 30.", {acc: [["student", "char[30]"]], fly: [fl("Name", "student", "char[30]")]});
+     s.add(S("bill", "STUDENT", [V("studentID", "int", "1234"), V("name", "char[30]", '"Bill"'), V("gpa", "double", "3.75")]));
+     s.snap(at("STUDENT bill"), "<code>STUDENT bill</code>: no <code>struct</code> keyword needed. (In C++ the struct name is already a type name, so typedef is optional; in C it saves writing <code>struct</code> every time.)", {acc: [["bill", "bill"]], fly: [fl("STUDENT", "bill", "STUDENT")]});
+     s.out = "85 Ali Bill\n";
+     s.snap(at("cout << test1"), "The variables are used as usual. Output <b>85 Ali Bill</b>.", {hi: ["test1", "student", "bill.name"]});
+     return s.steps; }},
+
+  {kicker: "typedef", title: "typedef inside a struct, and its scope",
+   idea: "A typedef name follows the <b>same scope rules as a variable</b>: global (whole file below it), local (only its block), or inside a struct (C++ only: used outside as <code>STUDENT::Mark</code>). C does not allow a typedef inside a struct.",
+   small: true, fnFrom: 10,
+   code: ["typedef int Marks;              // global typedef", "", "struct STUDENT", "{", "    typedef double Mark;        // member typedef (C++ only)", "    int  studentID;", "    Mark test[3];", "};", "", "void show()", "{", "    typedef char Grade;         // local: only inside show()", "    Grade g = 'A';", "    Marks m = 80;               // OK: Marks is global", "    cout << g << \" \" << m << endl;", "}", "", "int main()", "{", "    STUDENT bill = {1234, {85.5, 90, 78}};", "    STUDENT::Mark best = 95.5;  // outside: STUDENT::Mark", "    Marks total = 253;", "    // Mark m2;                 // error: Mark is inside STUDENT", "    // Grade g2;                // error: Grade belongs to show()", "    show();", "    cout << bill.test[0] << \" \" << best << \" \" << total << endl;", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.frames.unshift({id: "types", title: "Global type names (whole file)", items: []});
+     s.add(V("Marks", "global alias", "int"), "types");
+     s.snap(at("typedef int Marks"), "<code>Marks</code> is declared <b>outside all functions</b>, so it can be used from this line to the end of the file.", {hi: ["Marks"]});
+     const T = S("STUDENT", "struct type", [V("Mark", "member alias", "double"), V("studentID", "int", ""), A("test", "Mark", ["", "", ""])]); T.ghost = true;
+     s.add(T, "types");
+     s.snap(at("typedef double Mark"), "Inside the struct, <code>typedef double Mark;</code> is a <b>member type</b>. Inside STUDENT its short name is <code>Mark</code>.", {hi: ["STUDENT.Mark"], tags: [["STUDENT.Mark", "only inside STUDENT"]]});
+     s.snap(at("Mark test[3]"), "So <code>Mark test[3];</code> is an array of 3 doubles.", {hi: ["STUDENT.test"]});
+     s.add(S("bill", "STUDENT", [V("studentID", "int", "1234"), A("test", "double", ["85.5", "90", "78"])]));
+     s.snap(at("STUDENT bill"), "<code>bill</code> is created in main(); its test array holds doubles.", {acc: [["bill", "bill"]]});
+     s.add(V("best", "STUDENT::Mark", "95.5"));
+     s.snap(at("STUDENT::Mark best"), "Outside the struct, the member type needs the struct name in front: <code>STUDENT::Mark</code> (a double).", {acc: [["best", "STUDENT::Mark = double"]], fly: [fl("STUDENT.Mark", "best", "STUDENT::Mark")]});
+     s.add(V("total", "Marks", "253"));
+     s.snap(at("Marks total"), "<code>Marks</code> is global, so main() can use it directly.", {acc: [["total", "Marks = int"]], fly: [fl("Marks", "total", "Marks")]});
+     s.snap(at("// Mark m2"), "<code>Mark m2;</code> would not compile: the short name Mark exists only inside STUDENT.", {bad: ["STUDENT.Mark"], tags: [["STUDENT.Mark", "Mark m2 ✗ in main()", "bad"]]});
+     s.snap(at("// Grade g2"), "<code>Grade g2;</code> would not compile either: <code>Grade</code> is declared inside show(), so main() cannot see it.", {tags: [["total", "Grade g2 ✗ in main()", "bad"]]});
+     s.snap(at("    show();"), "main() calls show().");
+     s.call("show()", [{...V("Grade", "local alias", "char")}]);
+     s.snap(at("typedef char Grade"), "show() is running. <code>Grade</code> is declared <b>inside show()</b>, so it is a local type name.", {hi: ["Grade"], tags: [["Grade", "only inside show()"]]});
+     s.add(V("g", "Grade", "'A'"), "fn");
+     s.snap(at("Grade g"), "<code>Grade g = 'A';</code> is a char variable.", {acc: [["g", "Grade = char"]], fly: [fl("Grade", "g", "Grade")]});
+     s.add(V("m", "Marks", "80"), "fn");
+     s.snap(at("Marks m = 80"), "<code>Marks</code> works here too, because it is global.", {acc: [["m", "Marks = int"]], fly: [fl("Marks", "m", "Marks")]});
+     s.out = "A 80\n";
+     s.snap(at("cout << g"), "Output <b>A 80</b>.");
+     s.ret();
+     s.snap(at("    show();"), "show() ends, and its local type name <code>Grade</code> ends with it.");
+     s.out += "85.5 95.5 253\n";
+     s.snap(at("cout << bill.test[0]"), "Output <b>85.5 95.5 253</b>. Rule of thumb: put typedefs at the top of the program, with the struct declarations, so every function can use them.", {hi: ["bill.test[0]", "best", "total"]});
+     return s.steps; }},
+
+  {kicker: "enum", title: "Enumerated type: named integer constants",
+   idea: "<code>enum</code> lists named constants (enumerators). By default the first is <b>0</b>, the next <b>1</b>, and so on; values can also be given. An enum can be a structure field.",
+   small: true,
+   code: ["enum Day { MON, TUE, WED, THU, FRI, SAT, SUN };", "enum Status { ACTIVE, DEFERRED, GRADUATED };", "", "struct STUDENT", "{", "    int    studentID;", "    char   name[30];", "    Status status;", "};", "", "int main()", "{", "    Day today = WED;", "    cout << today << endl;            // displays 2", "    if (today == SAT || today == SUN)", "        cout << \"Weekend\" << endl;", "    else", "        cout << \"Weekday\" << endl;", "    // today = 3;    error: 3 is not a Day", "", "    STUDENT bill = {1234, \"Bill\", ACTIVE};", "    if (bill.status == ACTIVE)", "        cout << bill.name << \" is active\" << endl;", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.frames.unshift({id: "types", title: "Enum types (constants, no variables yet)", items: []});
+     const D = S("Day", "enum", ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map((n, i) => V(n, "", String(i)))); D.ghost = true;
+     s.add(D, "types");
+     s.snap(at("enum Day"), "<code>Day</code> has seven enumerators. They are numbered from <b>0</b>: MON = 0, TUE = 1, WED = 2, … SUN = 6.", {hi: ["Day"]});
+     const St = S("Status", "enum", ["ACTIVE", "DEFERRED", "GRADUATED"].map((n, i) => V(n, "", String(i)))); St.ghost = true;
+     s.add(St, "types");
+     s.snap(at("enum Status"), "<code>Status</code>: ACTIVE = 0, DEFERRED = 1, GRADUATED = 2.", {hi: ["Status"]});
+     s.add(V("today", "Day", "WED"));
+     s.snap(at("Day today"), "<code>today</code> is a Day variable holding <b>WED</b>, which is stored as the integer 2.", {acc: [["today", "WED = 2"]], fly: [fl("Day.WED", "today", "WED")]});
+     s.out = "2\n";
+     s.snap(at("cout << today"), "cout displays the <b>number</b>, 2, not the word WED.", {acc: [["Day.WED", "2"]]});
+     s.snap(at("if (today == SAT"), "<code>today == SAT</code> is 2 == 5, false; <code>today == SUN</code> is 2 == 6, false.", {hi: ["today", "Day.SAT", "Day.SUN"]});
+     s.out += "Weekday\n";
+     s.snap(at("\"Weekday\""), "So the else part runs: <b>Weekday</b>.");
+     s.snap(at("// today = 3"), "<code>today = 3;</code> does not compile: 3 is an int, not a Day. A Day variable only takes Day values.", {bad: ["today"], tags: [["today", "today = 3 ✗", "bad"]]});
+     s.add(S("bill", "STUDENT", [V("studentID", "int", "1234"), V("name", "char[30]", '"Bill"'), V("status", "Status", "ACTIVE")]));
+     s.snap(at("STUDENT bill"), "A structure field can have an enum type. <code>bill.status</code> holds ACTIVE (0), which reads better than a plain 0.", {acc: [["bill.status", "ACTIVE = 0"]], fly: [fl("Status.ACTIVE", "bill.status", "ACTIVE")]});
+     s.snap(at("if (bill.status"), "<code>bill.status == ACTIVE</code> is true.", {ok: ["bill.status"]});
+     s.out += "Bill is active\n";
+     s.snap(at("is active"), "Output <b>Bill is active</b>.");
+     return s.steps; }},
+
+  {kicker: "union", title: "Union: members share one memory location",
+   idea: "A <code>union</code> is declared like a struct, but <b>all members start at the same address</b>. Storing into one member overwrites the others, and its size is the size of its <b>largest</b> member. Look at the addresses above each field.",
+   small: true,
+   code: ["struct PAYS                 // a structure, for comparison", "{", "    int    hours;", "    double salary;", "};", "union PAY", "{", "    int    hours;", "    double salary;", "};", "", "int main()", "{", "    PAYS s;", "    PAY  p;", "    s.hours = 40;   s.salary = 3500.00;", "    p.hours = 40;", "    cout << p.hours << endl;      // 40", "    p.salary = 3500.00;           // hours is overwritten", "    cout << p.salary << endl;     // 3500", "    cout << sizeof(s) << \" \" << sizeof(p) << endl;   // 16 8", "    return 0;", "}"],
+   build(){
+     const at = f => ln(this.code, f), s = Sim();
+     s.add(S("s", "struct PAYS · 16 bytes", [{...V("hours", "int"), addr: 4000}, {...V("salary", "double"), addr: 4008}], 4000));
+     s.snap(at("PAYS s;"), "In the <b>structure</b> <code>s</code>, each member has its own place: hours at 4000 and salary at 4008.", {acc: [["s", "separate memory"]]});
+     s.add(S("p", "union PAY · 8 bytes", [{...V("hours", "int"), addr: 6000}, {...V("salary", "double"), addr: 6000}], 6000));
+     s.snap(at("PAY  p;"), "In the <b>union</b> <code>p</code>, hours and salary have the <b>same address</b>, 6000: they are two names for one 8-byte block.", {acc: [["p", "one shared block"]], tags: [["p.hours", "6000"], ["p.salary", "6000"]]});
+     s.set("s.hours", "40"); s.set("s.salary", "3500");
+     s.snap(at("s.hours = 40"), "The structure keeps <b>both</b> values: hours 40 and salary 3500.", {ok: ["s.hours", "s.salary"]});
+     s.set("p.hours", "40");
+     s.snap(at("p.hours = 40"), "<code>p.hours = 40;</code> writes into the shared block.", {acc: [["p.hours", "p.hours"]], fly: [fl("code", "p.hours", "40")]});
+     s.out = "40\n";
+     s.snap(at("cout << p.hours"), "Reading hours now gives 40.", {hi: ["p.hours"]});
+     s.set("p.salary", "3500"); s.set("p.hours", "garbage");
+     s.snap(at("p.salary = 3500"), "<code>p.salary = 3500.00;</code> writes into the <b>same</b> block, so hours is overwritten: it now holds meaningless bits. Only the member stored last is valid.", {acc: [["p.salary", "p.salary"]], bad: ["p.hours"], tags: [["p.hours", "overwritten", "bad"]], fly: [fl("code", "p.salary", "3500.00")]});
+     s.out += "3500\n";
+     s.snap(at("cout << p.salary"), "salary is valid: 3500.", {ok: ["p.salary"]});
+     s.out += "16 8\n";
+     s.snap(at("sizeof(s)"), "<code>sizeof(s)</code> is 16 (4 for hours, 4 bytes of padding, 8 for salary). <code>sizeof(p)</code> is 8, the size of its largest member, double.", {tags: [["s", "16 bytes"], ["p", "8 bytes"]]});
+     return s.steps; }},
+
+  {type: "static", kicker: "Summary", title: "Structures: the basics", part: 1,
+   html: `<table class="sum"><thead><tr><th>Task</th><th>Write</th><th>Notes</th></tr></thead><tbody>
+     <tr><td>Declare a type</td><td><code>struct T { int a; double b; };</code></td><td>No memory yet; the <b>;</b> after } is required</td></tr>
+     <tr><td>Declare a variable</td><td><code>T v;</code> or <code>T v = {1, 2.5};</code></td><td>Missing initial values are filled with zero</td></tr>
+     <tr><td>Use one field</td><td><code>v.a</code>, <code>v.name[4]</code>, <code>v.date.month</code></td><td>Name every level, outside in</td></tr>
+     <tr><td>Whole structure</td><td><code>v2 = v1;</code></td><td>The only whole-structure operation; same type only</td></tr>
+     <tr><td>Display or compare</td><td><code>cout << v.a;</code> &nbsp; <code>v1.a == v2.a</code></td><td><span class="bad-t">✗</span> <code>cout << v;</code> &nbsp; <span class="bad-t">✗</span> <code>v1 == v2</code></td></tr>
+     <tr><td>Another name for a type</td><td><code>typedef int Marks;</code> &nbsp; <code>typedef struct {…} T;</code></td><td>An alias: no new type, no memory</td></tr>
+     <tr><td>Scope of typedef</td><td>global · inside a block · inside a struct</td><td>Like a variable; a member typedef is used outside as <code>STUDENT::Mark</code> (C++ only)</td></tr>
+     <tr><td>Named constants</td><td><code>enum Day { MON, TUE, … };</code></td><td>Numbered 0, 1, 2, … unless values are given</td></tr>
+     <tr><td>Shared memory</td><td><code>union PAY { int hours; double salary; };</code></td><td>Members share one address; only the last one stored is valid</td></tr>
+     </tbody></table>`},
+  {type: "static", kicker: "Summary", title: "Arrays, structures and functions", part: 2,
+   html: `<table class="sum"><thead><tr><th>Task</th><th>Write</th><th>Notes</th></tr></thead><tbody>
+     <tr><td>Array as a field</td><td><code>v.marks[i]</code>, <code>v.name[4]</code></td><td>Variable, dot, field, then the subscript</td></tr>
+     <tr><td>Array of structures</td><td><code>T list[50];</code> &nbsp; <code>list[i].a</code></td><td>Subscript first, then the dot</td></tr>
+     <tr><td>Pass a field</td><td><code>computeGPA(stu.gpa);</code></td><td>Like any ordinary variable</td></tr>
+     <tr><td>Pass the whole structure</td><td><code>f(T p)</code> · <code>f(T &p)</code> · <code>f(const T &p)</code></td><td>copy · can change the caller · no copy and read-only</td></tr>
+     <tr><td>Return a structure</td><td><code>T getData();</code> &nbsp; <code>v = getData();</code></td><td>The function fills a local structure and returns it</td></tr>
+     </tbody></table>`}
+];
+const SLIDES = ALL_SLIDES.filter(sl => sl.type === "cover" || (sl.part || 1) === PART);
+
+start();
+</script>
+</body>
+</html>
